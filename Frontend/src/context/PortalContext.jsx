@@ -1,78 +1,78 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+﻿import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const PortalContext = createContext();
 
-const DEFAULT_FAVORITES = ['reforma-tributaria', 'fator-r', 'calendario-fiscal'];
+const FAVORITES_KEY = 'qualibra_favorites_v1';
+const RECENTS_KEY = 'qualibra_recent_tools_v1';
 
 export function PortalProvider({ children }) {
   const [favorites, setFavorites] = useState(() => {
     try {
-      const saved = localStorage.getItem('qualibra_favorites');
-      if (!saved) return DEFAULT_FAVORITES;
-      const parsed = JSON.parse(saved);
-      return Array.isArray(parsed) ? parsed : DEFAULT_FAVORITES;
+      const saved = localStorage.getItem(FAVORITES_KEY);
+      return saved ? JSON.parse(saved) : ['reforma-tributaria', 'fator-r', 'calendario-fiscal'];
     } catch {
-      return DEFAULT_FAVORITES;
+      return ['reforma-tributaria', 'fator-r', 'calendario-fiscal'];
     }
   });
 
-  const [recentItems, setRecentItems] = useState(() => {
+  const [recentTools, setRecentTools] = useState(() => {
     try {
-      const saved = localStorage.getItem('qualibra_recents');
-      if (!saved) return [];
-      const parsed = JSON.parse(saved);
-      return Array.isArray(parsed) ? parsed : [];
+      const saved = localStorage.getItem(RECENTS_KEY);
+      return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
   });
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isEstamosAquiOpen, setIsEstamosAquiOpen] = useState(false);
 
   useEffect(() => {
     try {
-      localStorage.setItem('qualibra_favorites', JSON.stringify(favorites));
-    } catch (e) {}
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    } catch (e) {
+      console.error('Erro ao salvar favoritos', e);
+    }
   }, [favorites]);
 
   useEffect(() => {
     try {
-      localStorage.setItem('qualibra_recents', JSON.stringify(recentItems));
-    } catch (e) {}
-  }, [recentItems]);
+      localStorage.setItem(RECENTS_KEY, JSON.stringify(recentTools));
+    } catch (e) {
+      console.error('Erro ao salvar recentes', e);
+    }
+  }, [recentTools]);
 
-  const toggleFavorite = (itemId) => {
-    if (!itemId) return;
+  const isFavorite = (id) => Array.isArray(favorites) && favorites.includes(id);
+
+  const toggleFavorite = (id) => {
     setFavorites((prev) => {
-      const arr = Array.isArray(prev) ? prev : DEFAULT_FAVORITES;
-      return arr.includes(itemId) ? arr.filter((id) => id !== itemId) : [...arr, itemId];
+      const arr = Array.isArray(prev) ? prev : [];
+      return arr.includes(id) ? arr.filter((item) => item !== id) : [...arr, id];
     });
   };
 
-  const isFavorite = (itemId) => {
-    if (!itemId || !Array.isArray(favorites)) return false;
-    return favorites.includes(itemId);
-  };
-
-  const registerAccess = (item) => {
-    if (!item || !item.id) return;
-    setRecentItems((prev) => {
+  const registerAccess = (tool) => {
+    if (!tool || !tool.id) return;
+    setRecentTools((prev) => {
       const arr = Array.isArray(prev) ? prev : [];
-      const filtered = arr.filter((r) => r && r.id !== item.id);
-      return [item, ...filtered].slice(0, 8);
+      const filtered = arr.filter((item) => item.id !== tool.id);
+      return [tool, ...filtered].slice(0, 8);
     });
   };
 
   return (
     <PortalContext.Provider
       value={{
-        favorites: Array.isArray(favorites) ? favorites : DEFAULT_FAVORITES,
-        toggleFavorite,
+        favorites,
         isFavorite,
-        recentItems: Array.isArray(recentItems) ? recentItems : [],
+        toggleFavorite,
+        recentTools,
         registerAccess,
         isSearchOpen,
-        setIsSearchOpen
+        setIsSearchOpen,
+        isEstamosAquiOpen,
+        setIsEstamosAquiOpen
       }}
     >
       {children}
@@ -82,6 +82,8 @@ export function PortalProvider({ children }) {
 
 export function usePortal() {
   const context = useContext(PortalContext);
-  if (!context) throw new Error('usePortal deve ser usado dentro de PortalProvider');
+  if (!context) {
+    throw new Error('usePortal deve ser usado dentro de um PortalProvider');
+  }
   return context;
 }

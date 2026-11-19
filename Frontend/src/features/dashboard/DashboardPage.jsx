@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PORTAL_REGISTRY } from '../../domain/portalRegistry';
 import { usePortal } from '../../context/PortalContext';
@@ -58,7 +58,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-fade-in-up">
-      
+            
       {/* HEADER BANNER COMPLETO RESTAURADO */}
       <div className="relative overflow-hidden rounded-3xl p-8 lg:p-10 border border-slate-200 bg-white shadow-xs">
         <div className="absolute -top-24 -right-24 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>

@@ -1,11 +1,10 @@
 ﻿import React from 'react';
 import { QualibraLogo } from '../common/QualibraLogo';
-import { Phone, ShieldCheck, Server, Lock, CheckCircle2, FileCode } from 'lucide-react';
+import { Phone, ShieldCheck, Server, Lock, CheckCircle2 } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-white/90 backdrop-blur-md border-t border-slate-200/80 shadow-xs">
-      {/* Linha prismática de precisão */}
+    <footer className="mt-auto bg-white/90 backdrop-blur-md border-t border-slate-200/80 shadow-xs no-print">
       <div className="h-[2px] w-full bg-gradient-to-r from-emerald-500 via-amber-400 via-rose-500 via-purple-600 to-cyan-500 opacity-70"></div>
 
       {/* TIER 1: BADGES DE COMPLIANCE & LEGISLAÇÃO ATIVA */}
@@ -35,11 +34,10 @@ export function Footer() {
         </div>
       </div>
 
-      {/* TIER 2: ASSINATURA CORPORATIVA & INFRA */}
+      {/* TIER 2: ASSINATURA CORPORATIVA & INFRAESTRUTURA */}
       <div className="max-w-7xl mx-auto py-5 px-4 lg:px-8 text-xs font-mono text-slate-500">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           
-          {/* Logo e Titularidade */}
           <div className="flex items-center gap-3">
             <QualibraLogo size="xs" showText={false} />
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-[11px]">
@@ -51,7 +49,6 @@ export function Footer() {
             </div>
           </div>
           
-          {/* Contato & Telemetria do Servidor */}
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-[11px]">
             <a 
               href="tel:1128974595" 

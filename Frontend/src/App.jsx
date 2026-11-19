@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { PortalProvider } from './context/PortalContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -7,6 +7,8 @@ import { MainLayout } from './components/layout/MainLayout';
 // Páginas Principais
 import { IntroPage } from './features/intro/IntroPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { EstamosAquiPage } from './features/estamosAqui/EstamosAquiPage';
+import { EmConstrucaoPage } from './features/construcao/EmConstrucaoPage';
 
 // Calculadoras
 import { SimuladorReformaPage } from './features/reforma/SimuladorReformaPage';
@@ -36,6 +38,8 @@ export function App() {
             <Route path="/" element={<MainLayout />}>
               <Route index element={<IntroPage />} />
               <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="estamos-aqui" element={<EstamosAquiPage />} />
+              <Route path="em-construcao" element={<EmConstrucaoPage />} />
 
               {/* Calculadoras e Comparadores */}
               <Route path="ferramentas/reforma-tributaria" element={<SimuladorReformaPage />} />
@@ -55,7 +59,7 @@ export function App() {
               <Route path="conhecimento" element={<ConhecimentoPage />} />
               <Route path="ti" element={<TiInfraPage />} />
 
-              {/* Envio de Ideias com Notificação */}
+              {/* Envio de Ideias */}
               <Route path="ideias" element={<EnvioIdeiasPage />} />
 
               {/* Redirecionamento de segurança */}
@@ -68,5 +72,4 @@ export function App() {
   );
 }
 
-// AQUI ESTAVA O CULPADO DA TELA BRANCA!
 export default App;
