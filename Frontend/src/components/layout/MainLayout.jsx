@@ -1,27 +1,47 @@
-﻿import React from 'react';
-import { Outlet } from 'react-router-dom';
+import React from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { AmbientCanvas } from '../common/AmbientCanvas';
 import { GlobalSearchModal } from '../search/GlobalSearchModal';
 import { TermoHomologacaoModal } from '../common/TermoHomologacaoModal';
+import '../../portal-premium.css';
 
 export function MainLayout() {
+  const location = useLocation();
+  const home = location.pathname === '/';
+
   return (
-    <div className="relative min-h-screen flex flex-col antialiased bg-slate-50/70 text-slate-900 selection:bg-amber-500 selection:text-slate-950">
-      
+    <div
+      className={
+        `qp-shell relative min-h-screen flex flex-col antialiased ${
+          home ? 'qp-home' : 'qp-workspace'
+        }`
+      }
+    >
       <AmbientCanvas />
       <GlobalSearchModal />
       <TermoHomologacaoModal />
 
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-25 z-0" />
+      <div
+        className="qp-shell-background"
+        aria-hidden="true"
+      />
 
       <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar />
-        <main className="flex-grow max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 lg:py-8">
+        {!home && <Navbar />}
+
+        <main
+          className={
+            home
+              ? 'flex-grow w-full'
+              : 'qp-page flex-grow max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 lg:py-8'
+          }
+        >
           <Outlet />
         </main>
-        <Footer />
+
+        {!home && <Footer />}
       </div>
     </div>
   );

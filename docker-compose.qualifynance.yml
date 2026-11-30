@@ -1,0 +1,89 @@
+name: portal-qualibra
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: qualibra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing}
+      QF_DB_PASSWORD: ${QF_DB_PASSWORD:?missing}
+
+    volumes:
+      - qualibra_pg:/var/lib/postgresql/data
+      - ./docker/qualifynance/init-db.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d qualibra"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+    networks:
+      - private
+
+  api:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile.qualifynance
+
+    restart: unless-stopped
+
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      QF_DB_HOST: db
+      QF_DB_PASSWORD: ${QF_DB_PASSWORD:?missing}
+      QF_ADMIN_EMAIL: ${QF_ADMIN_EMAIL:?missing}
+      QF_ADMIN_PASSWORD_HASH: ${QF_ADMIN_PASSWORD_HASH:?missing}
+      QF_PUBLIC_ORIGIN: ${QF_PUBLIC_ORIGIN:-http://localhost:8080}
+      QF_SECURE_COOKIE: ${QF_SECURE_COOKIE:-false}
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-}
+      ASAAS_MODE: ${ASAAS_MODE:-}
+      TAXHUB_BRIDGE_KEY: ${TAXHUB_BRIDGE_KEY:-}
+      TAXHUB_BRIDGE_OWNER: ${TAXHUB_BRIDGE_OWNER:-}
+
+    volumes:
+      - ./Backend/data:/app/data
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://localhost:3001/api/finance/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+    networks:
+      - private
+      - edge
+
+  web:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile.qualifynance
+
+    restart: unless-stopped
+
+    ports:
+      - "${QF_BIND:-127.0.0.1}:${QF_PORT:-8080}:80"
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    networks:
+      - edge
+
+networks:
+  private:
+    internal: true
+  edge:
+
+volumes:
+  qualibra_pg:

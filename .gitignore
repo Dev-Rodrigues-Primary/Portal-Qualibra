@@ -5,3 +5,4 @@ dist/
 Frontend/dist/
 DEPLOY_UBUNTU/
 *.log
+/.env.qualifynance

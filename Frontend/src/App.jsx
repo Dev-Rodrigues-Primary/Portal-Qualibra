@@ -1,4 +1,5 @@
-﻿import React from 'react';
+import { QualiFynancePage } from './features/qualifynance/QualiFynancePage';
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { PortalProvider } from './context/PortalContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -37,6 +38,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<MainLayout />}>
               <Route index element={<IntroPage />} />
+              <Route path="qualifynance" element={<QualiFynancePage />} />
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="estamos-aqui" element={<EstamosAquiPage />} />
               <Route path="em-construcao" element={<EmConstrucaoPage />} />

@@ -5,113 +5,220 @@ export function AmbientCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas?.getContext('2d');
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    if (!canvas || !ctx) return;
 
-    let mouse = { x: null, y: null, radius: 140 };
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    );
 
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    let width = 0;
+    let height = 0;
+    let frame = null;
+    let previousTime = 0;
+    let particles = [];
+
+    const mouse = {
+      x: -10000,
+      y: -10000
     };
 
-    const handleMouseMove = (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
+    const colors = [
+      '#d97706',
+      '#dc2626',
+      '#9333ea',
+      '#2563eb',
+      '#0891b2',
+      '#16a34a'
+    ];
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        1.5
+      );
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = Math.min(
+        72,
+        Math.max(18, Math.floor(width * height / 23000))
+      );
+
+      particles = Array.from(
+        { length: count },
+        (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5,
+          size: 1 + Math.random() * 1.9,
+          color: colors[i % colors.length]
+        })
+      );
     };
 
-    const handleMouseLeave = () => {
-      mouse.x = null;
-      mouse.y = null;
+    const pointerMove = event => {
+      mouse.x = event.clientX;
+      mouse.y = event.clientY;
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseleave', handleMouseLeave);
+    const pointerLeave = () => {
+      mouse.x = -10000;
+      mouse.y = -10000;
+    };
 
-    const particles = [];
-    const count = Math.min(Math.floor((width * height) / 16000), 65);
+    const render = time => {
+      frame = null;
 
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: Math.random() * 2.2 + 1,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        color: Math.random() > 0.35 ? '#10b981' : '#6366f1'
-      });
-    }
+      if (document.hidden || reducedMotion.matches) {
+        return;
+      }
 
-    let animationFrameId;
+      const delta = previousTime
+        ? Math.min((time - previousTime) / 16.67, 2)
+        : 1;
 
-    const render = () => {
+      previousTime = time;
+
       ctx.clearRect(0, 0, width, height);
 
-      for (let a = 0; a < particles.length; a++) {
-        for (let b = a; b < particles.length; b++) {
-          const dx = particles[a].x - particles[b].x;
-          const dy = particles[a].y - particles[b].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+      for (const p of particles) {
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const distance = Math.hypot(dx, dy);
 
-          if (dist < 110) {
+        if (distance > 0.01 && distance < 145) {
+          const force = (1 - distance / 145) * 0.22;
+
+          p.vx += dx / distance * force;
+          p.vy += dy / distance * force;
+        }
+
+        p.vx *= 0.99;
+        p.vy *= 0.99;
+
+        p.vx += (Math.random() - 0.5) * 0.028;
+        p.vy += (Math.random() - 0.5) * 0.028;
+
+        p.vx = Math.max(-1.6, Math.min(1.6, p.vx));
+        p.vy = Math.max(-1.6, Math.min(1.6, p.vy));
+
+        p.x += p.vx * delta;
+        p.y += p.vy * delta;
+
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+        if (p.y < -10) p.y = height + 10;
+        if (p.y > height + 10) p.y = -10;
+
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = p.color;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i];
+          const b = particles[j];
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+
+          if (distance < 110) {
+            ctx.globalAlpha = (1 - distance / 110) * 0.11;
+            ctx.strokeStyle = a.color;
+            ctx.lineWidth = 0.7;
+
             ctx.beginPath();
-            ctx.strokeStyle = '#10b981';
-            ctx.globalAlpha = (1 - dist / 110) * 0.1;
-            ctx.lineWidth = 0.75;
-            ctx.moveTo(particles[a].x, particles[a].y);
-            ctx.lineTo(particles[b].x, particles[b].y);
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
             ctx.stroke();
           }
         }
       }
 
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-        if (mouse.x !== null && mouse.y !== null) {
-          const dx = mouse.x - p.x;
-          const dy = mouse.y - p.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < mouse.radius) {
-            const force = (mouse.radius - dist) / mouse.radius;
-            p.x -= (dx / dist) * force * 2.5;
-            p.y -= (dy / dist) * force * 2.5;
-          }
-        }
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = 0.28;
-        ctx.fill();
-      });
-
-      animationFrameId = requestAnimationFrame(render);
+      ctx.globalAlpha = 1;
+      frame = requestAnimationFrame(render);
     };
 
-    render();
+    const synchronize = () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
+
+      previousTime = 0;
+
+      if (document.hidden || reducedMotion.matches) {
+        ctx.clearRect(0, 0, width, height);
+      } else {
+        frame = requestAnimationFrame(render);
+      }
+    };
+
+    resize();
+    synchronize();
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', pointerMove, {
+      passive: true
+    });
+    window.addEventListener('blur', pointerLeave);
+
+    document.documentElement.addEventListener(
+      'pointerleave',
+      pointerLeave
+    );
+
+    document.addEventListener(
+      'visibilitychange',
+      synchronize
+    );
+
+    reducedMotion.addEventListener('change', synchronize);
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
+      if (frame !== null) cancelAnimationFrame(frame);
+
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', pointerMove);
+      window.removeEventListener('blur', pointerLeave);
+
+      document.documentElement.removeEventListener(
+        'pointerleave',
+        pointerLeave
+      );
+
+      document.removeEventListener(
+        'visibilitychange',
+        synchronize
+      );
+
+      reducedMotion.removeEventListener(
+        'change',
+        synchronize
+      );
     };
   }, []);
 
   return (
     <canvas
+      id="bg-canvas"
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0"
+      className="qp-canvas fixed inset-0 pointer-events-none z-0 no-print"
+      aria-hidden="true"
     />
   );
 }

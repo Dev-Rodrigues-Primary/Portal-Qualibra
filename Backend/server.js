@@ -8,7 +8,16 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const HOST = '127.0.0.1'; // Escuta apenas localmente
+const HOST = process.env.HOST || '127.0.0.1'; // Escuta apenas localmente
+
+if (process.env.QF_DB_PASSWORD) {
+  const {financeRouter,initFinance} =
+    await import("./qualifynance/router.ts");
+
+  await initFinance();
+
+  app.use("/api/finance",financeRouter);
+}
 
 app.use(express.json({ limit: '100kb' }));
 

@@ -1,331 +1,351 @@
-﻿import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Calculator, 
-  HeartHandshake, 
-  Scale, 
-  CheckSquare, 
-  Server, 
-  Users, 
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
-  Zap,
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Calculator,
+  HeartHandshake,
+  CheckSquare,
   Layers,
-  Compass
+  Globe,
+  Server,
+  ArrowUpRight,
+  ArrowRight,
+  LayoutGrid,
+  Users,
+  Lightbulb,
+  FastForward
 } from 'lucide-react';
 
-export function IntroPage() {
-  const navigate = useNavigate();
-  const [hoveredColor, setHoveredColor] = useState('amarelo');
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+const environments = [
+  {
+    id: 'accounting',
+    title: 'Contabilidade',
+    subtitle: 'Fiscal e tributário',
+    route: '/dashboard',
+    color: '#d97706',
+    Icon: Calculator,
+    x: 50,
+    y: 9,
+    delay: 1.10,
+    line: 'M480 190 Q480 100 500 51',
+    facet: 'M360 88 L586 232 L586 505 Z'
+  },
+  {
+    id: 'support',
+    title: 'Estamos Aqui',
+    subtitle: 'Escuta e acolhimento',
+    route: '/estamos-aqui',
+    color: '#dc2626',
+    Icon: HeartHandshake,
+    x: 81,
+    y: 32,
+    delay: 1.48,
+    line: 'M610 240 Q680 182 810 182',
+    facet: 'M586 232 L838 359 L838 466 L586 592 Z'
+  },
+  {
+    id: 'processes',
+    title: 'Processos',
+    subtitle: 'POPs e checklists',
+    route: '/checklists',
+    color: '#9333ea',
+    Icon: CheckSquare,
+    x: 81,
+    y: 72,
+    delay: 1.86,
+    line: 'M610 335 Q690 410 810 410',
+    facet: 'M838 466 L838 735 L744 788 L512 638 Z'
+  },
+  {
+    id: 'management',
+    title: 'QualiFynance',
+    subtitle: 'Financeiro e cobrancas',
+    route: '/qualifynance',
+    color: '#2563eb',
+    Icon: Layers,
+    x: 50,
+    y: 91,
+    delay: 2.24,
+    line: 'M500 414 Q500 455 500 519',
+    facet: 'M512 638 L744 788 L511 927 L433 878 L433 591 Z'
+  },
+  {
+    id: 'systems',
+    title: 'Sistemas',
+    subtitle: 'Acessos governamentais',
+    route: '/sistemas',
+    color: '#0891b2',
+    Icon: Globe,
+    x: 19,
+    y: 72,
+    delay: 2.62,
+    line: 'M390 335 Q310 410 190 410',
+    facet: 'M184 638 L433 510 L433 878 L184 738 Z'
+  },
+  {
+    id: 'technology',
+    title: 'T.I.',
+    subtitle: 'Tecnologia e infraestrutura',
+    route: '/ti',
+    color: '#16a34a',
+    Icon: Server,
+    x: 19,
+    y: 32,
+    delay: 3.00,
+    line: 'M390 240 Q310 182 190 182',
+    facet: 'M184 359 L397 237 L518 462 L184 638 Z'
+  }
+];
 
-  // Rastreamento suave do mouse para o efeito Spotlight nos cards
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    });
+export function IntroPage() {
+  const stageRef = useRef(null);
+  const sceneRef = useRef(null);
+
+  const [active, setActive] = useState(null);
+  const [skip, setSkip] = useState(false);
+
+  const selected = environments.find(
+    item => item.id === active
+  );
+
+  const accent = selected?.color || '#a5b4fc';
+
+  const moveScene = (event) => {
+    const stage = stageRef.current;
+    const scene = sceneRef.current;
+
+    if (!stage || !scene) return;
+
+    if (
+      !window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return;
+
+    const rect = stage.getBoundingClientRect();
+
+    const x = Math.max(-1, Math.min(
+      1,
+      (event.clientX - rect.left - rect.width / 2) /
+      (rect.width / 2)
+    ));
+
+    const y = Math.max(-1, Math.min(
+      1,
+      (event.clientY - rect.top - rect.height / 2) /
+      (rect.height / 2)
+    ));
+
+    scene.style.setProperty('--rx', `${-y * 8}deg`);
+    scene.style.setProperty('--ry', `${x * 10}deg`);
+    scene.style.setProperty('--px', `${x * 9}px`);
+    scene.style.setProperty('--py', `${y * 9}px`);
   };
 
-  const facetas = [
-    {
-      id: 'amarelo',
-      corNome: 'Amarelo & Ouro',
-      titulo: 'Portal Tributário & Fiscal',
-      subtitulo: 'Inteligência e Fórmulas da LC 123 e LC 214',
-      desc: 'Simulador da Reforma Tributária (IBS/CBS), Análise do Fator R com GAP e Simples vs Presumido.',
-      rota: '/dashboard',
-      glowCor: '#f59e0b',
-      accentBg: 'from-amber-500/15 via-orange-500/5 to-transparent',
-      borderActive: 'border-amber-400 ring-amber-400/30',
-      badgeClass: 'bg-amber-100 text-amber-950 border-amber-300',
-      icon: Calculator,
-      isPronto: true
-    },
-    {
-      id: 'vermelho',
-      corNome: 'Ouro Mel & Cuidado',
-      titulo: 'Espaço "Estamos Aqui"',
-      subtitulo: 'Canal de Escuta, Apoio & Ouvidoria',
-      desc: 'Acolhimento da equipe, orientação sobre sobrecarga e diálogo confidencial com a Liderança e RH.',
-      rota: '/estamos-aqui',
-      glowCor: '#d97706',
-      accentBg: 'from-amber-600/15 via-yellow-500/5 to-transparent',
-      borderActive: 'border-amber-500 ring-amber-500/30',
-      badgeClass: 'bg-amber-100 text-amber-950 border-amber-300',
-      icon: HeartHandshake,
-      isPronto: true
-    },
-    {
-      id: 'roxo',
-      corNome: 'Roxo & Púrpura',
-      titulo: 'Processos, POPs & Laudos',
-      subtitulo: 'Conformidade Operacional e Protocolos A4',
-      desc: 'Emissor de Laudos POP para Abertura, Admissão, Rescisão e Fechamento com assinatura do analista.',
-      rota: '/checklists',
-      glowCor: '#a855f7',
-      accentBg: 'from-purple-500/15 via-indigo-500/5 to-transparent',
-      borderActive: 'border-purple-400 ring-purple-400/30',
-      badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
-      icon: CheckSquare,
-      isPronto: true
-    },
-    {
-      id: 'azul',
-      corNome: 'Azul Profundo',
-      titulo: 'Controladoria & Gestão',
-      subtitulo: 'DRE, Minutas CFC e Modelos Oficiais',
-      desc: 'Contratos de prestação de serviços, distratos, declarações de faturamento e relatórios gerenciais.',
-      rota: '/em-construcao?modulo=controladoria',
-      glowCor: '#2563eb',
-      accentBg: 'from-blue-600/15 via-sky-500/5 to-transparent',
-      borderActive: 'border-blue-500 ring-blue-500/30',
-      badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
-      icon: Scale,
-      isPronto: false
-    },
-    {
-      id: 'ciano',
-      corNome: 'Ciano & Turquesa',
-      titulo: 'Sistemas & Infraestrutura',
-      subtitulo: 'Acessos Governamentais Anti-Phishing',
-      desc: 'Diretório oficial de acessos protegidos para e-CAC, SEFAZ, Sintegra, eSocial e telemetria do T130.',
-      rota: '/sistemas',
-      glowCor: '#06b6d4',
-      accentBg: 'from-cyan-500/15 via-teal-500/5 to-transparent',
-      borderActive: 'border-cyan-400 ring-cyan-400/30',
-      badgeCor: 'bg-cyan-100 text-cyan-900 border-cyan-300',
-      badgeClass: 'bg-cyan-100 text-cyan-900 border-cyan-300',
-      icon: Server,
-      isPronto: true
-    },
-    {
-      id: 'verde',
-      corNome: 'Verde Esmeralda',
-      titulo: 'Departamento Pessoal & Folha',
-      subtitulo: 'Gestão de Pessoas e Obrigações Trabalhistas',
-      desc: 'Módulo dedicado para fechamento de folha de pagamento e gestão de admissões.',
-      rota: '/em-construcao?modulo=dp',
-      glowCor: '#10b981',
-      accentBg: 'from-emerald-500/15 via-teal-500/5 to-transparent',
-      borderActive: 'border-emerald-400 ring-emerald-400/30',
-      badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-      icon: Users,
-      isPronto: false
-    }
-  ];
+  const resetScene = () => {
+    const scene = sceneRef.current;
+    if (!scene) return;
 
-  const ativa = facetas.find(f => f.id === hoveredColor) || facetas[0];
+    scene.style.setProperty('--rx', '0deg');
+    scene.style.setProperty('--ry', '0deg');
+    scene.style.setProperty('--px', '0px');
+    scene.style.setProperty('--py', '0px');
+  };
 
   return (
-    <div 
-      onMouseMove={handleMouseMove}
-      className="min-h-[88vh] flex flex-col justify-between items-center py-6 relative select-none overflow-hidden"
+    <section
+      className="qp-gateway"
+      data-skip={skip ? 'true' : 'false'}
+      style={{ '--active-color': accent }}
     >
-      
-      {/* AURORA DE FUNDO DINÂMICA COM MOVIMENTO */}
-      <div 
-        className="fixed inset-0 pointer-events-none transition-all duration-1000 ease-out z-0 opacity-25"
-        style={{
-          background: `radial-gradient(circle at 50% 45%, ${ativa.glowCor} 0%, transparent 65%)`
-        }}
-      />
+      <div className="qp-ambient-light" aria-hidden="true" />
 
-      {/* CABEÇALHO ELEGANTE COM MICRO-ANIMAÇÕES */}
-      <div className="text-center space-y-3 max-w-2xl relative z-10 mb-4 animate-fade-in-up">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-900 text-white shadow-lg shadow-slate-900/10 border border-slate-700/60 backdrop-blur-md">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: '8s' }} />
-          <span>Prisma Hexagonal Qualibra • 6 Dimensões</span>
+      <button
+        type="button"
+        className="qp-skip"
+        onClick={() => setSkip(true)}
+        hidden={skip}
+      >
+        <FastForward size={14} />
+        Pular animação
+      </button>
+
+      <header className="qp-intro-heading">
+        <span className="qp-eyebrow">
+          GRUPO QUALIBRA
+        </span>
+
+        <h1>
+          Um portal. <span>Infinitas possibilidades.</span>
+        </h1>
+
+        <p>
+          Conectando pessoas, conhecimento e tecnologia.
+        </p>
+      </header>
+
+      <div
+        ref={stageRef}
+        className="qp-stage"
+        onPointerMove={moveScene}
+        onPointerLeave={resetScene}
+      >
+        <div className="qp-scene" ref={sceneRef}>
+
+          <div className="qp-orbit qp-orbit-outer" />
+          <div className="qp-orbit qp-orbit-inner" />
+
+          <div className="qp-core">
+            <div className="qp-core-entry">
+              <div className="qp-core-halo" />
+
+              <div className="qp-spin">
+                <svg
+                  className="qp-logo"
+                  viewBox="0 0 1024 1024"
+                  role="img"
+                  aria-label="Logo Grupo Qualibra"
+                >
+                  <defs>
+                    <clipPath id="qp-logo-outline">
+                      <path d="
+                        M360 88
+                        L838 359
+                        L838 735
+                        L511 927
+                        L184 738
+                        L184 359
+                        L397 237
+                        L518 462
+                        L434 510
+                        L434 590
+                        L512 638
+                        L586 592
+                        L586 505 Z
+                      " />
+                    </clipPath>
+                  </defs>
+
+                  <g clipPath="url(#qp-logo-outline)">
+                    <image
+                      href="/logo.png"
+                      width="1024"
+                      height="1024"
+                    />
+
+                    {environments.map(item => (
+                      <path
+                        key={item.id}
+                        d={item.facet}
+                        fill={item.color}
+                        className={
+                          active === item.id
+                            ? 'qp-facet qp-facet-active'
+                            : 'qp-facet'
+                        }
+                      />
+                    ))}
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <svg
+            className="qp-connections"
+            viewBox="0 0 1000 570"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {environments.map(item => (
+              <path
+                key={item.id}
+                d={item.line}
+                pathLength="1"
+                fill="none"
+                stroke={item.color}
+                className={
+                  active === item.id
+                    ? 'qp-connection qp-connection-active'
+                    : 'qp-connection'
+                }
+                style={{ '--delay': `${item.delay}s` }}
+              />
+            ))}
+          </svg>
+
+          <nav
+            className="qp-environments"
+            aria-label="Ambientes do Portal Qualibra"
+          >
+            {environments.map(item => {
+              const Icon = item.Icon;
+
+              return (
+                <Link
+                  key={item.id}
+                  to={item.route}
+                  className="qp-node"
+                  style={{
+                    '--tone': item.color,
+                    '--x': `${item.x}%`,
+                    '--y': `${item.y}%`,
+                    '--delay': `${item.delay}s`
+                  }}
+                  onMouseEnter={() => setActive(item.id)}
+                  onMouseLeave={() => setActive(null)}
+                  onFocus={() => setActive(item.id)}
+                  onBlur={() => setActive(null)}
+                >
+                  <span className="qp-node-inner">
+                    <span className="qp-node-icon">
+                      <Icon size={20} strokeWidth={1.7} />
+                    </span>
+
+                    <span className="qp-node-text">
+                      <strong>{item.title}</strong>
+                      <small>{item.subtitle}</small>
+                    </span>
+
+                    <ArrowUpRight
+                      className="qp-node-arrow"
+                      size={15}
+                    />
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      <div className="qp-gateway-footer">
+        <div className="qp-quick-links">
+          <Link to="/em-construcao?modulo=dp">
+            <Users size={15} />
+            Departamento Pessoal
+          </Link>
+
+          <Link to="/ideias">
+            <Lightbulb size={15} />
+            Enviar ideias
+          </Link>
+
+          <Link
+            to="/dashboard"
+            className="qp-primary-link"
+          >
+            <LayoutGrid size={16} />
+            Todas as ferramentas
+            <ArrowRight size={15} />
+          </Link>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          Explore os Portais da Qualibra
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto font-sans leading-relaxed">
-          Passe o cursor sobre os ambientes para sintonizar a íris óptica central da marca. Cada cor representa uma estação de trabalho especializada.
+        <p>
+          Portal Qualibra
+          <span> / </span>
+          Ambiente de trabalho
         </p>
       </div>
-
-      {/* CONTAINER PRINCIPAL DO HUB */}
-      <div className="relative z-10 w-full max-w-6xl my-4 flex-grow flex flex-col items-center justify-center">
-        
-        {/* MARCA D'ÁGUA GIGANTE DA LOGO NO FUNDO */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.035] transition-transform duration-700 hover:scale-105">
-          <img 
-            src="/logo.png" 
-            alt="Qualibra Watermark" 
-            className="w-[520px] h-[520px] object-contain" 
-          />
-        </div>
-
-        {/* GRID DOS 6 CARDS COM EFEITO SPOTLIGHT */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full relative z-10">
-          {facetas.map((fac) => {
-            const Icon = fac.icon;
-            const isHovered = hoveredColor === fac.id;
-
-            return (
-              <div
-                key={fac.id}
-                onMouseEnter={() => setHoveredColor(fac.id)}
-                onClick={() => navigate(fac.rota)}
-                className={`group rounded-3xl border-2 p-6 bg-white/90 backdrop-blur-md transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden ${
-                  isHovered 
-                    ? `shadow-2xl scale-[1.02] -translate-y-1 z-20 ${fac.borderActive}`
-                    : 'border-slate-200/80 hover:border-slate-300/90 shadow-sm'
-                }`}
-                style={{
-                  boxShadow: isHovered ? `0 20px 40px -15px ${fac.glowCor}50` : undefined
-                }}
-              >
-                {/* FEIXE SPOTLIGHT QUE ACOMPANHA O MOUSE */}
-                <div 
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                  style={{
-                    background: `radial-gradient(350px circle at ${mousePos.x}px ${mousePos.y}px, ${fac.glowCor}18, transparent 70%)`
-                  }}
-                />
-
-                <div className="space-y-3 relative z-10">
-                  <div className="flex items-center justify-between">
-                    <div 
-                      className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-md transition-all duration-500 group-hover:scale-110 group-hover:rotate-3"
-                      style={{ backgroundColor: fac.glowCor }}
-                    >
-                      <Icon className="w-6 h-6" />
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {!fac.isPronto && (
-                        <span className="text-[9px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded uppercase tracking-wider">
-                          Em Obras
-                        </span>
-                      )}
-                      <span className={`text-[9px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full border ${fac.badgeClass}`}>
-                        {fac.corNome}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="font-black text-slate-900 text-base tracking-tight group-hover:text-slate-950 transition-colors">
-                      {fac.titulo}
-                    </h3>
-                    <span className="text-[10px] font-mono font-bold text-slate-400 block mt-0.5">
-                      {fac.subtitulo}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-600 font-sans leading-relaxed line-clamp-2">
-                    {fac.desc}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono font-bold text-slate-700 group-hover:text-slate-950 relative z-10 transition-colors">
-                  <span>{fac.isPronto ? 'Acessar Ambiente' : 'Ver Previsão da Obra'}</span>
-                  <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-slate-900 group-hover:text-white transition-all flex items-center justify-center shadow-2xs">
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* ============================================================ */}
-        {/* NÚCLEO HOLOGRÁFICO COM GIROSCÓPIO DE 3 ANÉIS ÓPTICOS         */}
-        {/* ============================================================ */}
-        <div className="mt-8 flex flex-col items-center justify-center relative">
-          
-          {/* AURA DE ONDA DE CHOQUE EXPANSIVA */}
-          <div 
-            className="absolute w-52 h-52 rounded-full transition-all duration-700 ease-out pointer-events-none"
-            style={{
-              background: `radial-gradient(circle, ${ativa.glowCor}40 0%, transparent 70%)`,
-              transform: hoveredColor ? 'scale(1.5)' : 'scale(1)',
-              filter: 'blur(22px)'
-            }}
-          />
-
-          {/* ANEL 1: Tracejado em rotação horária */}
-          <div 
-            className="absolute w-44 h-44 rounded-full border-2 border-dashed pointer-events-none transition-colors duration-500 animate-spin"
-            style={{
-              borderColor: `${ativa.glowCor}70`,
-              animationDuration: '14s'
-            }}
-          />
-
-          {/* ANEL 2: Pontilhado em rotação anti-horária */}
-          <div 
-            className="absolute w-36 h-36 rounded-full border border-dotted pointer-events-none transition-colors duration-500 animate-spin"
-            style={{
-              borderColor: `${ativa.glowCor}50`,
-              animationDuration: '22s',
-              animationDirection: 'reverse'
-            }}
-          />
-
-          {/* O DISCO CENTRAL DA LOGO COM LENS FLARE */}
-          <div 
-            onClick={() => navigate('/dashboard')}
-            className="relative z-20 w-28 h-28 rounded-3xl p-3.5 bg-white/95 backdrop-blur-2xl shadow-2xl border-2 flex items-center justify-center transition-all duration-500 cursor-pointer group hover:scale-110 active:scale-95"
-            style={{ 
-              borderColor: ativa.glowCor,
-              boxShadow: `0 0 50px ${ativa.glowCor}70, inset 0 0 20px ${ativa.glowCor}20`
-            }}
-            title="Ir para o Dashboard Operacional"
-          >
-            <img 
-              src="/logo.png" 
-              alt="Logo Qualibra" 
-              className="w-full h-full object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-105"
-            />
-          </div>
-
-          {/* VISOR DE TELEMETRIA ÓPTICA */}
-          <div className="mt-4 flex items-center gap-2 relative z-10">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: ativa.glowCor }} />
-              <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: ativa.glowCor }} />
-            </span>
-            <span 
-              className="text-[10px] font-mono font-black uppercase tracking-widest px-3 py-1 rounded-full border bg-white/90 shadow-2xs transition-colors duration-300"
-              style={{ color: ativa.glowCor, borderColor: `${ativa.glowCor}50` }}
-            >
-              Íris Ativa: {ativa.corNome}
-            </span>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* RODAPÉ */}
-      <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 w-full max-w-6xl px-4 text-xs font-mono text-slate-400 pt-4 border-t border-slate-200/60">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 font-bold text-slate-700">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            Servidor T130
-          </span>
-          <span>•</span>
-          <span>Intranet Blindada ZeroTier</span>
-          <span>•</span>
-          <span>(11) 2897-4595</span>
-        </div>
-
-        <button
-          onClick={() => navigate('/dashboard')}
-          className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
-        >
-          <span>Abrir Todas no Dashboard Geral</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-    </div>
+    </section>
   );
 }
 

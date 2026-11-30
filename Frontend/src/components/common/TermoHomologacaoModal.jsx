@@ -1,45 +1,179 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
 import { QualibraLogo } from './QualibraLogo';
 
 export function TermoHomologacaoModal() {
   const location = useLocation();
+  const navigate = useNavigate();
+
   const [isOpen, setIsOpen] = useState(false);
   const [declarouCiencia, setDeclarouCiencia] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [pendingRoute, setPendingRoute] = useState(null);
 
-  // REGRA DE NEGÓCIO: Não aparece no Gateway nem no Estamos Aqui
-  const isRotaLivre = location.pathname === '/' || location.pathname === '/estamos-aqui';
+  const storageKey = 'qualibra_homologacao_session_v3';
+
+  const hasAccepted = () =>
+    sessionStorage.getItem(storageKey) === 'true';
+
+  const isRotaLivre =
+    location.pathname === '/' ||
+    location.pathname === '/estamos-aqui';
 
   useEffect(() => {
-    setMounted(true);
-    const accepted = localStorage.getItem('qualibra_termo_aceito_print');
-    
-    // Se não aceitou E está tentando acessar o portal operacional, TRAVA A TELA!
-    if (!accepted && !isRotaLivre) {
-      setIsOpen(true);
-      document.body.style.overflow = 'hidden';
-    } else {
-      setIsOpen(false);
-      document.body.style.overflow = 'auto';
-    }
+    setPendingRoute(null);
+    setDeclarouCiencia(false);
+    setIsOpen(!isRotaLivre && !hasAccepted());
   }, [location.pathname, isRotaLivre]);
+
+  useEffect(() => {
+    const interceptAccess = (event) => {
+      if (location.pathname !== '/') return;
+
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      ) return;
+
+      const anchor = event.target.closest?.('a[href]');
+
+      if (!anchor || anchor.hasAttribute('download')) return;
+
+      if (anchor.target && anchor.target !== '_self') return;
+
+      const url = new URL(anchor.href, window.location.origin);
+
+      if (url.origin !== window.location.origin) return;
+
+      if (
+        url.pathname === '/' ||
+        url.pathname === '/estamos-aqui'
+      ) return;
+
+      if (hasAccepted()) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      setPendingRoute(
+        url.pathname + url.search + url.hash
+      );
+
+      setDeclarouCiencia(false);
+      setIsOpen(true);
+    };
+
+    document.addEventListener('click', interceptAccess, true);
+
+    return () => {
+      document.removeEventListener('click', interceptAccess, true);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
+
+    document.body.style.overflow = 'hidden';
+
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('qp-homologacao-dialog')?.focus();
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+
+      if (previousFocus?.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, [isOpen]);
 
   const handleAccept = () => {
     if (!declarouCiencia) return;
-    localStorage.setItem('qualibra_termo_aceito_print', 'true');
+
+    sessionStorage.setItem(storageKey, 'true');
+
+    const destination = pendingRoute;
+
+    setPendingRoute(null);
     setIsOpen(false);
-    document.body.style.overflow = 'auto';
+
+    if (destination) {
+      navigate(destination);
+    }
   };
 
-  if (!isOpen || !mounted) return null;
+  const handleCancel = () => {
+    setPendingRoute(null);
+    setDeclarouCiencia(false);
+    setIsOpen(false);
+
+    if (!isRotaLivre) {
+      navigate('/');
+    }
+  };
+
+  const handleDialogKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      handleCancel();
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const items = Array.from(
+      event.currentTarget.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), a[href]'
+      )
+    ).filter(item => item.getClientRects().length > 0);
+
+    if (!items.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = items[0];
+    const last = items[items.length - 1];
+    const current = document.activeElement;
+
+    if (
+      event.shiftKey &&
+      (current === first || !items.includes(current))
+    ) {
+      event.preventDefault();
+      last.focus();
+    } else if (
+      !event.shiftKey &&
+      (current === last || !items.includes(current))
+    ) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+    <div className="qp-homologacao-overlay fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
       
-      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[95vh] overflow-hidden border border-slate-200 animate-fade-in-up">
+      <div
+        id="qp-homologacao-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="qp-homologacao-title"
+        tabIndex={-1}
+        onKeyDown={handleDialogKeyDown}
+        className="qp-homologacao-dialog bg-white rounded-3xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[95vh] overflow-hidden border border-slate-200 animate-fade-in-up">
         
         {/* TOPO: LOGO QUALIBRA + BADGE DE SESSÃO */}
         <div className="p-6 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
@@ -52,11 +186,11 @@ export function TermoHomologacaoModal() {
         </div>
 
         {/* CORPO DE TEXTO COM OS 5 CARDS */}
-        <div className="p-6 lg:p-8 overflow-y-auto space-y-4 text-xs font-sans leading-relaxed text-slate-600">
+        <div className="qp-homologacao-body p-6 lg:p-8 overflow-y-auto space-y-4 text-xs font-sans leading-relaxed text-slate-600">
           
           <div className="flex items-center gap-2.5 pb-1">
             <ShieldCheck className="w-6 h-6 text-emerald-600 flex-shrink-0" />
-            <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+            <h2 id="qp-homologacao-title" className="text-xl font-extrabold text-slate-900 tracking-tight">
               Termo de Ciência, Limitação de Finalidade & Privacidade
             </h2>
           </div>
@@ -111,14 +245,23 @@ export function TermoHomologacaoModal() {
           </div>
         </div>
 
-        <div className="p-6 border-t border-slate-100 bg-white flex-shrink-0">
+        <div className="qp-homologacao-footer p-6 border-t border-slate-100 bg-white flex-shrink-0">
+
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="qp-homologacao-cancel"
+          >
+            Voltar
+          </button>
           <button
             onClick={handleAccept}
+            disabled={!declarouCiencia}
             className={`w-full py-4 px-6 rounded-2xl font-black text-sm text-white shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
               declarouCiencia ? 'bg-slate-900 hover:bg-slate-800 active:scale-95' : 'bg-slate-900/60 opacity-60 cursor-not-allowed'
             }`}
           >
-            <span>Confirmar Ciência para Esta Sessão</span>
+            <span>Confirmar Ciência e Acessar</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
