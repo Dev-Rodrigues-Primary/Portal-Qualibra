@@ -26,6 +26,8 @@ services:
       - private
 
   api:
+    env_file:
+      - ./.env.estamos-aqui
     build:
       context: ./Backend
       dockerfile: Dockerfile.qualifynance

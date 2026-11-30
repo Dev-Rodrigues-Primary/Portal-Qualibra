@@ -6,3 +6,4 @@ Frontend/dist/
 DEPLOY_UBUNTU/
 *.log
 /.env.qualifynance
+/.env.estamos-aqui

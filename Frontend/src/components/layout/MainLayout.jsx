@@ -1,9 +1,9 @@
+import { DepartmentFrame } from './DepartmentFrame';
 import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { AmbientCanvas } from '../common/AmbientCanvas';
-import { GlobalSearchModal } from '../search/GlobalSearchModal';
 import { TermoHomologacaoModal } from '../common/TermoHomologacaoModal';
 import '../../portal-premium.css';
 
@@ -20,7 +20,7 @@ export function MainLayout() {
       }
     >
       <AmbientCanvas />
-      <GlobalSearchModal />
+      <></>
       <TermoHomologacaoModal />
 
       <div
@@ -38,7 +38,7 @@ export function MainLayout() {
               : 'qp-page flex-grow max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 lg:py-8'
           }
         >
-          <Outlet />
+          <DepartmentFrame><Outlet /></DepartmentFrame>
         </main>
 
         {!home && <Footer />}

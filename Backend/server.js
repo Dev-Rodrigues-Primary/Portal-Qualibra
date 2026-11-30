@@ -1,3 +1,4 @@
+import estamosAquiRouter from './estamos-aqui.js';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -19,6 +20,7 @@ if (process.env.QF_DB_PASSWORD) {
   app.use("/api/finance",financeRouter);
 }
 
+app.use('/api/estamos-aqui', estamosAquiRouter);
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/status', (req, res) => {

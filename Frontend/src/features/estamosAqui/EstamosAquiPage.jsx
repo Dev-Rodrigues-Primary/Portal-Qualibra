@@ -1,758 +1,1708 @@
-﻿import React, { useState, useMemo, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
-import { QualibraLogo } from '../../components/common/QualibraLogo';
-import { 
-  ShieldCheck, 
-  CheckCircle2, 
-  ArrowRight, 
-  Smartphone, 
-  Monitor, 
-  QrCode, 
-  AlertOctagon,
-  FileWarning,
-  MessageSquare,
-  Lock,
+import React,{
+  useState,
+  useEffect,
+  useRef
+} from "react";
+
+import {
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useReducedMotion
+} from "motion/react";
+
+import gsap from "gsap";
+import {useGSAP} from "@gsap/react";
+import {useAutoAnimate} from "@formkit/auto-animate/react";
+
+import QRCode from "qrcode";
+
+import {
   HeartHandshake,
-  Coffee,
-  Sparkles,
-  Zap,
-  Check
-} from 'lucide-react';
+  MessageCircle,
+  FileWarning,
+  ShieldCheck,
+  Smartphone,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+  AlertTriangle,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  Lock,
+  X
+} from "lucide-react";
 
-export function EstamosAquiPage() {
-  const [mostrarAvisoInicial, setMostrarAvisoInicial] = useState(true);
-  const [modalMontado, setModalMontado] = useState(false);
-  const [declarouOpcao, setDeclarouOpcao] = useState(false);
+import "./estamos-aqui.css";
 
-  const [step, setStep] = useState('escolha'); // 'escolha' | 'triagem' | 'formulario' | 'revisao' | 'sucesso'
-  const [tipoCanal, setTipoCanal] = useState(null); // 'apoio' | 'denuncia'
+gsap.registerPlugin(useGSAP);
 
-  // CONFLITOS DE INTERESSE
-  const [envolvidos, setEnvolvidos] = useState({ rh: false, gerencia: false, donos: false, nenhum: false, prefiroNaoInformar: false });
-  const [destinatario, setDestinatario] = useState('');
+const API="/api/estamos-aqui";
 
-  // RISCO IMEDIATO
-  const [riscoImediato, setRiscoImediato] = useState('');
+const fresh = type=>({
+  type,
+  risk:"",
+  involved:[],
+  destination:"",
+  subjects:[],
+  description:"",
+  fields:{}
+});
 
-  // CAMPOS
-  const [assuntosDenuncia, setAssuntosDenuncia] = useState([]);
-  const [descricaoDenuncia, setDescricaoDenuncia] = useState('');
-  const [dataPeriodo, setDataPeriodo] = useState('');
-  const [localSetor, setLocalSetor] = useState('');
-  const [envolvidosIniciais, setEnvolvidosIniciais] = useState('');
+function WelcomeArt() {
 
-  const [assuntosApoio, setAssuntosApoio] = useState([]);
-  const [explicacaoApoio, setExplicacaoApoio] = useState('');
-  const [ajudaEsperada, setAjudaEsperada] = useState('');
-  const [impactoBemEstar, setImpactoBemEstar] = useState('');
+  const scope=useRef(null);
+  const reduce=useReducedMotion();
 
-  const [enviando, setEnviando] = useState(false);
+  useGSAP(()=>{
+    if(reduce) return;
 
-  useEffect(() => {
-    setModalMontado(true);
-    if (mostrarAvisoInicial) {
-      document.body.style.overflow = 'hidden';
-    }
-    return () => { document.body.style.overflow = 'auto'; };
-  }, [mostrarAvisoInicial]);
+    gsap.fromTo(
+      ".ea-art-person",
+      {opacity:0,y:14},
+      {
+        opacity:1,
+        y:0,
+        stagger:.14,
+        duration:.85,
+        ease:"power3.out"
+      }
+    );
 
-  const fecharModalContinuarPC = () => {
-    setMostrarAvisoInicial(false);
-    document.body.style.overflow = 'auto';
-  };
-
-  const urlAtualDoCanal = useMemo(() => {
-    if (typeof window !== 'undefined') {
-      return `${window.location.origin}/estamos-aqui`;
-    }
-    return 'http://portalqualibra.local/estamos-aqui';
-  }, []);
-
-  const qrCodeUrl = useMemo(() => {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(urlAtualDoCanal)}`;
-  }, [urlAtualDoCanal]);
-
-  const listaAssuntosApoio = [
-    'Sobrecarga de trabalho ou rotina acelerada',
-    'Dificuldades de relacionamento e clima na equipe',
-    'Orientação sobre como agir em uma situação específica',
-    'Dúvidas sobre procedimentos internos ou conduta',
-    'Outro assunto / Gostaria de relatar'
-  ];
-
-  const listaAssuntosDenuncia = [
-    'Assédio moral, constrangimento ou humilhação',
-    'Assédio sexual ou conduta inadequada',
-    'Discriminação ou preconceito',
-    'Ameaças, agressões verbais ou violência',
-    'Retaliação por apontar problemas',
-    'Desvios de conduta, fraudes ou irregularidades',
-    'Riscos à segurança ou saúde no trabalho',
-    'Outro assunto / Prefiro descrever'
-  ];
-
-  const toggleAssunto = (item, lista, setter) => {
-    setter(lista.includes(item) ? lista.filter(i => i !== item) : [...lista, item]);
-  };
-
-  const handleEnvolvidosChange = (key) => {
-    if (key === 'nenhum' || key === 'prefiroNaoInformar') {
-      setEnvolvidos({ rh: false, gerencia: false, donos: false, nenhum: key === 'nenhum', prefiroNaoInformar: key === 'prefiroNaoInformar' });
-    } else {
-      setEnvolvidos(prev => ({ ...prev, [key]: !prev[key], nenhum: false, prefiroNaoInformar: false }));
-    }
-    setDestinatario('');
-  };
-
-  const rhBloqueado = envolvidos.rh;
-  const gerenciaBloqueada = envolvidos.gerencia;
-  const donosBloqueados = envolvidos.donos;
-  const todosBloqueados = rhBloqueado && gerenciaBloqueada && donosBloqueados;
-
-  const handleSimularEnvio = () => {
-    setEnviando(true);
-    setTimeout(() => {
-      setEnviando(false);
-      setStep('sucesso');
-    }, 1800);
-  };
+    gsap.fromTo(
+      ".ea-art-dialog",
+      {opacity:0,scale:.86},
+      {
+        opacity:1,
+        scale:1,
+        duration:.7,
+        delay:.22,
+        stagger:.13,
+        ease:"back.out(1.4)"
+      }
+    );
+  },{scope});
 
   return (
-    <div className="space-y-6 pb-20 animate-fade-in-up">
-      
-      {/* BREADCRUMBS */}
-      <div className="no-print">
-        <Breadcrumbs items={[{ label: 'Gente & Cultura' }, { label: 'Canal Estamos Aqui' }]} />
-      </div>
+    <div
+      ref={scope}
+      className="ea-human-art"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 440 300"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <radialGradient id="ea-human-halo">
+            <stop offset="0%" stopColor="#F1DADD"/>
+            <stop offset="100%" stopColor="#FBF7F7"/>
+          </radialGradient>
 
-      {/* ============================================================ */}
-      {/* MODAL COM SCANNER LASER BIOMÉTRICO (ESTILO APPLE / TESLA)    */}
-      {/* ============================================================ */}
-      {mostrarAvisoInicial && modalMontado && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          
-          <div className="relative bg-white rounded-3xl shadow-2xl max-w-xl w-full flex flex-col max-h-[95vh] overflow-hidden border border-amber-200/90 animate-fade-in-up">
-            
-            {/* TOPO COM LOGO E BADGE DOURADA */}
-            <div className="p-6 border-b border-stone-100 flex items-center justify-between flex-shrink-0 bg-gradient-to-r from-amber-50/70 via-stone-50 to-white">
-              <QualibraLogo size="md" showText={true} />
-              
-              <div className="px-3.5 py-1 rounded-full border border-amber-300 bg-amber-100/70 text-amber-950 font-mono font-bold text-[10px] tracking-wider uppercase flex items-center gap-1.5 shadow-2xs">
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
-                <span>ACESSO SEGURO & CONFIDENCIAL</span>
-              </div>
-            </div>
+          <linearGradient id="ea-human-shirt">
+            <stop offset="0%" stopColor="#AC4755"/>
+            <stop offset="100%" stopColor="#873240"/>
+          </linearGradient>
+        </defs>
 
-            {/* CORPO DO AVISO COM SCANNER LASER */}
-            <div className="p-6 lg:p-8 overflow-y-auto space-y-5 text-xs font-sans leading-relaxed text-stone-600">
-              
-              <div className="text-center space-y-1.5">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Estamos Aqui — Um espaço para te ouvir
-                </h2>
-                <p className="text-xs text-stone-500 font-medium max-w-sm mx-auto">
-                  Ambiente acolhedor, seguro e confidencial criado para você dialogar com a liderança e RH.
-                </p>
-              </div>
+        <ellipse
+          cx="230" cy="146"
+          rx="174" ry="133"
+          fill="url(#ea-human-halo)"
+        />
 
-              {/* CARD 1: RECOMENDAÇÃO AMIGÁVEL DO CELULAR */}
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-950 space-y-1 text-left">
-                <b className="text-amber-900 block font-extrabold flex items-center gap-1.5 text-xs">
-                  <Smartphone className="w-4 h-4 text-amber-700" />
-                  1. Uma recomendação para o seu conforto: Use o celular pessoal
-                </b>
-                <p className="text-[11px] text-amber-900/90 leading-relaxed font-sans">
-                  Para que você tenha total tranquilidade e privacidade — sem receio de que colegas visualizem sua tela no escritório —, <b>recomendamos que utilize o seu smartphone pessoal</b>.
-                </p>
-              </div>
+        <ellipse
+          cx="230" cy="146"
+          rx="157" ry="118"
+          stroke="#DFC4CA"
+          strokeDasharray="3 8"
+          fill="none"
+        />
 
-              {/* CARD 2: O PEDESTAL DO QR CODE COM LINHA DE LASER ANIMADA */}
-              <div className="p-5 rounded-3xl bg-slate-900 text-white text-center space-y-3 relative overflow-hidden shadow-xl border border-slate-800">
-                
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest block">
-                  Aponte a Câmera do seu Smartphone
-                </span>
+        <ellipse
+          cx="226" cy="270"
+          rx="145" ry="11"
+          fill="#CBB4B9"
+          opacity=".2"
+        />
 
-                {/* Pedestal Branco do QR Code com Linha Laser Animada */}
-                <div className="relative inline-block mx-auto bg-white p-3 rounded-2xl shadow-2xl border-4 border-amber-400/40">
-                  <img 
-                    src={qrCodeUrl} 
-                    alt="QR Code do Canal Estamos Aqui" 
-                    className="w-40 h-40 object-contain mx-auto"
-                  />
+        <g className="ea-art-person">
 
-                  {/* FEIXE DE LASER DOURADO QUE SOBE E DESCE NA ESTAMPA */}
-                  <div 
-                    className="absolute left-2 right-2 h-[3px] bg-gradient-to-r from-transparent via-amber-500 to-transparent shadow-[0_0_12px_#f59e0b] pointer-events-none animate-pulse"
-                    style={{
-                      top: '48%',
-                      boxShadow: '0 0 15px #f59e0b, 0 0 5px #d97706'
-                    }}
-                  />
-                </div>
+          <path
+            d="M69 263 Q72 190 112 174
+               Q151 160 179 184
+               Q209 210 216 263 Z"
+            fill="url(#ea-human-shirt)"
+          />
 
-                <p className="text-[10px] text-slate-400 font-mono">
-                  * Basta seu smartphone estar no Wi-Fi da Qualibra ou conectado à VPN ZeroTier.
-                </p>
-              </div>
+          <path
+            d="M127 162 L128 184
+               Q145 202 163 184
+               L158 154 Z"
+            fill="#C58D7D"
+          />
 
-              {/* CARD 3: SIGILO E PRIVACIDADE */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 flex items-start gap-2.5 text-[11px] text-left">
-                <Lock className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                <p>
-                  <b>Proteção Absoluta:</b> Você não precisa se identificar e nenhum rastro do que você digitar permanece gravado neste computador corporativo.
-                </p>
-              </div>
+          <ellipse
+            cx="144" cy="124"
+            rx="36" ry="43"
+            fill="#DDAA98"
+          />
 
-              {/* CHECKBOX DE CIÊNCIA */}
-              <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-left">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input 
-                    type="checkbox"
-                    checked={declarouOpcao}
-                    onChange={e => setDeclarouOpcao(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-900 cursor-pointer"
-                  />
-                  <span className="text-[11px] font-bold text-slate-800 leading-snug">
-                    Estou ciente das recomendações e desejo continuar por este computador corporativo.
-                  </span>
-                </label>
-              </div>
+          <path
+            d="M107 130
+               Q91 84 119 73
+               Q151 48 180 83
+               L181 115
+               Q153 112 141 92
+               Q128 116 107 130 Z"
+            fill="#40353B"
+          />
 
-            </div>
+          <path
+            d="M108 104 Q97 147 116 163
+               L119 119 Z"
+            fill="#40353B"
+          />
 
-            {/* RODAPÉ DO MODAL */}
-            <div className="p-5 sm:p-6 border-t border-stone-100 bg-stone-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => window.location.href = '/'}
-                className="w-full sm:w-auto px-5 py-3 bg-white hover:bg-stone-100 text-stone-600 font-bold text-xs rounded-xl border border-stone-200 transition-all cursor-pointer"
-              >
-                Voltar à Página Inicial
-              </button>
+          <ellipse
+            cx="111" cy="129"
+            rx="7" ry="10"
+            fill="#DDAA98"
+          />
 
-              <button
-                type="button"
-                onClick={fecharModalContinuarPC}
-                disabled={!declarouOpcao}
-                className={`w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-black text-xs sm:text-sm text-white shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  declarouOpcao 
-                    ? 'bg-slate-900 hover:bg-slate-800 active:scale-95' 
-                    : 'bg-slate-900/60 opacity-50 cursor-not-allowed'
-                }`}
-              >
-                <Monitor className="w-4 h-4 text-amber-400" />
-                <span>Continuar por este Computador</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+          <circle
+            cx="160" cy="125"
+            r="2.5"
+            fill="#47343A"
+          />
 
-          </div>
-        </div>,
-        document.body
+          <path
+            d="M153 143 Q161 148 168 141"
+            stroke="#9D5F58"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          <path
+            d="M167 208
+               Q184 224 209 217
+               L230 208"
+            stroke="#DDAA98"
+            strokeWidth="18"
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          <path
+            d="M103 211 L98 263"
+            stroke="#772D38"
+            strokeWidth="2"
+            opacity=".4"
+          />
+
+        </g>
+
+        <g className="ea-art-person">
+
+          <path
+            d="M247 263 Q250 199 274 183
+               Q310 157 347 181
+               Q377 201 386 263 Z"
+            fill="#DED0CF"
+          />
+
+          <path
+            d="M295 156 L292 180
+               Q308 198 325 180
+               L325 153 Z"
+            fill="#986553"
+          />
+
+          <ellipse
+            cx="308" cy="120"
+            rx="36" ry="44"
+            fill="#B9816A"
+          />
+
+          <path
+            d="M273 111
+               Q256 87 279 67
+               Q303 49 333 68
+               Q353 83 346 117
+               Q325 99 311 89
+               Q293 110 273 111 Z"
+            fill="#403637"
+          />
+
+          <ellipse
+            cx="341" cy="126"
+            rx="7" ry="10"
+            fill="#B9816A"
+          />
+
+          <circle
+            cx="287" cy="123"
+            r="2.5"
+            fill="#443433"
+          />
+
+          <path
+            d="M284 140 Q292 145 300 141"
+            stroke="#78493F"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          <path
+            d="M281 208
+               Q266 222 243 216
+               L227 209"
+            stroke="#B9816A"
+            strokeWidth="18"
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          <path
+            d="M351 211 L359 263"
+            stroke="#B9A2A4"
+            strokeWidth="2"
+          />
+
+        </g>
+
+        <g className="ea-art-dialog">
+
+          <rect
+            x="176" y="23"
+            width="96" height="55"
+            rx="20"
+            fill="#FFFFFF"
+            stroke="#E5D0D4"
+          />
+
+          <path
+            d="M213 76 L224 89 L233 76"
+            fill="#FFFFFF"
+            stroke="#E5D0D4"
+          />
+
+          <path
+            d="M224 61
+               C190 43 217 32 224 46
+               C233 32 257 44 224 61 Z"
+            fill="#AA3948"
+          />
+
+        </g>
+
+        <g className="ea-art-dialog">
+
+          <rect
+            x="28" y="82"
+            width="55" height="38"
+            rx="12"
+            fill="#FFFFFF"
+            stroke="#E5D0D4"
+          />
+
+          {[44,56,68].map(x=>(
+            <circle
+              key={x}
+              cx={x}
+              cy="101"
+              r="2.6"
+              fill="#BA7C86"
+            />
+          ))}
+
+        </g>
+
+        <g className="ea-art-dialog">
+
+          <rect
+            x="359" y="54"
+            width="49" height="49"
+            rx="15"
+            fill="#FFFFFF"
+            stroke="#E5D0D4"
+          />
+
+          <path
+            d="M383 64 L396 70
+               V81 Q390 92 383 95
+               Q370 90 370 81 V70 Z"
+            fill="#F3DDE1"
+          />
+
+          <path
+            d="M377 80 L382 85 L390 76"
+            stroke="#A73543"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+
+        </g>
+
+        <g
+          stroke="#B77E87"
+          strokeWidth="2"
+          strokeLinecap="round"
+          opacity=".65"
+        >
+          <path d="M53 48 V62 M46 55 H60"/>
+          <path d="M397 149 V161 M391 155 H403"/>
+          <path d="M87 149 V157 M83 153 H91"/>
+        </g>
+
+      </svg>
+    </div>
+  );
+}
+function Notice({urgent=false,children}) {
+  return (
+    <div className={
+      "ea-notice "+(urgent?"ea-urgent":"")
+    }>
+      {urgent
+        ? <AlertTriangle size={20}/>
+        : <ShieldCheck size={20}/>
+      }
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function Choice({
+  label,
+  selected,
+  disabled=false,
+  onClick
+}) {
+
+  return (
+    <button
+      type="button"
+      className={
+        "ea-choice "+(selected?"selected":"")
+      }
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <span className="ea-choice-indicator">
+        {selected && <span/>}
+      </span>
+
+      <span>{label}</span>
+
+      {disabled && (
+        <small>Indisponível</small>
       )}
+    </button>
+  );
+}
 
-      {/* HEADER BANNER QUENTE E EXECUTIVO */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/80 p-6 lg:p-8 text-white shadow-xl border border-amber-900/40">
-        <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              Canal de Proteção & Escuta Ativa
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">
-              Sem identificação obrigatória • Sigilo absoluto
-            </span>
-          </div>
+function MobileAccess({url}) {
 
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Estamos Aqui — Diálogo & Ouvidoria Qualibra
-          </h1>
-          <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-sans">
-            Um ambiente seguro e confortável construído para apoiar nossos colaboradores. Seja para alinhar rotinas ou comunicar situações com total discrição.
-          </p>
-        </div>
-      </div>
+  const [qr,setQr]=useState("");
+  const [status,setStatus]=useState("");
+  const [open,setOpen]=useState(true);
 
-      {/* CONTAINER DAS FERRAMENTAS DO CANAL */}
-      <div className="rounded-3xl border border-amber-200/80 bg-white p-6 lg:p-10 shadow-sm space-y-6 max-w-4xl mx-auto">
-        
-        {/* ============================================================ */}
-        {/* PASSO 1: ESCOLHA ENTRE PEDIR APOIO OU RELATO DE CONDUTA      */}
-        {/* ============================================================ */}
-        {step === 'escolha' && (
-          <div className="space-y-6 py-2">
-            <div className="text-center space-y-1.5 max-w-md mx-auto">
-              <span className="text-xs font-mono font-bold text-amber-700 uppercase tracking-widest block">
-                Selecione o Atendimento
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                Em que podemos te ajudar?
-              </h2>
-              <p className="text-xs text-slate-500">
-                Escolha o canal adequado para que possamos prestar a melhor orientação técnica.
+  useEffect(()=>{
+
+    let current=true;
+
+    setQr("");
+
+    if (!url) return;
+
+    QRCode.toDataURL(url,{
+      width:720,
+      margin:4,
+      errorCorrectionLevel:"M",
+      color:{
+        dark:"#171717",
+        light:"#ffffff"
+      }
+    }).then(data=>{
+
+      if(current) setQr(data);
+
+    }).catch(()=>{
+
+      if(current) {
+        setStatus("Não foi possível gerar o QR Code.");
+      }
+    });
+
+    return ()=>{
+      current=false;
+    };
+
+  },[url]);
+
+  async function copy() {
+
+    try {
+
+      await navigator.clipboard.writeText(url);
+
+      setStatus("Link copiado.");
+
+    } catch {
+
+      setStatus(
+        "Selecione o endereço abaixo para copiar."
+      );
+    }
+  }
+
+  return (
+    <section className="ea-mobile" id="ea-mobile-access">
+
+      <button
+        type="button"
+        className="ea-mobile-toggle"
+        aria-expanded={open}
+        onClick={()=>setOpen(!open)}
+      >
+        <Smartphone size={23}/>
+
+        <span>
+          <strong>Prefere usar seu celular?</strong>
+          <small>
+            Conecte seu celular à rede interna da Qualibra.
+          </small>
+        </span>
+
+        {open
+          ? <X size={19}/>
+          : <ArrowRight size={19}/>
+        }
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="ea-mobile-body"
+            initial={{opacity:0,height:0}}
+            animate={{opacity:1,height:"auto"}}
+            exit={{opacity:0,height:0}}
+          >
+
+            {!url ? (
+
+              <p>
+                O endereço externo do canal ainda
+                não foi configurado pelo responsável.
+                O QR Code será disponibilizado após
+                essa configuração.
               </p>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              
-              {/* PEDIR APOIO (COM ACONCHEGO) */}
-              <button
-                onClick={() => { setTipoCanal('apoio'); setStep('triagem'); }}
-                className="p-6 rounded-3xl border-2 border-amber-200/90 bg-amber-50/40 hover:bg-amber-100/50 hover:border-amber-400 transition-all text-left space-y-3 cursor-pointer group shadow-2xs hover:shadow-md active:scale-98"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
-                  <HeartHandshake className="w-6 h-6 text-amber-700" />
-                </div>
-                <div>
-                  <h3 className="font-black text-base text-slate-900 group-hover:text-amber-950">
-                    Solicitar Apoio & Orientação
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed font-sans">
-                    Para conversar com tranquilidade sobre sobrecarga na rotina, momentos difíceis, alinhamento com colegas ou tirar dúvidas.
-                  </p>
-                </div>
-                <div className="pt-1 flex items-center gap-1.5 text-xs font-bold text-amber-800 font-mono">
-                  <span>Solicitar apoio</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
+            ) : (
 
-              {/* RELATO DE CONDUTA */}
-              <button
-                onClick={() => { setTipoCanal('denuncia'); setStep('triagem'); }}
-                className="p-6 rounded-3xl border-2 border-slate-200 bg-slate-50/60 hover:bg-slate-100 hover:border-slate-400 transition-all text-left space-y-3 cursor-pointer group shadow-2xs hover:shadow-md active:scale-98"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
-                  <ShieldCheck className="w-6 h-6 text-emerald-400" />
-                </div>
-                <div>
-                  <h3 className="font-black text-base text-slate-900 group-hover:text-slate-950">
-                    Relatar uma Conduta ou Situação
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed font-sans">
-                    Para comunicar de forma segura e sigilosa atitudes inadequadas, assédio, discriminação, fraudes ou riscos no trabalho.
-                  </p>
-                </div>
-                <div className="pt-1 flex items-center gap-1.5 text-xs font-bold text-slate-800 font-mono">
-                  <span>Fazer relato seguro</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 text-[11px] text-amber-950 flex items-start gap-2.5 font-sans">
-              <Coffee className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
-              <span>
-                <b>Espaço Confortável:</b> Este canal foi criado para acolher e melhorar nosso dia a dia com segurança. Se houver alguma emergência física ou médica grave, acione socorro público imediato (190 / 192).
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* PASSO 2: TRIAGEM DE CONFLITOS DE INTERESSE                   */}
-        {/* ============================================================ */}
-        {step === 'triagem' && (
-          <div className="space-y-6 animate-fade-in">
-            <div className="border-b border-slate-100 pb-3">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800 block mb-0.5">
-                Etapa 1 de 3 • Cuidado com o Destino
-              </span>
-              <h2 className="text-lg font-black text-slate-900">
-                A situação envolve RH, Gerência ou um dos Donos?
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Para que o relato não seja direcionado a quem participou da situação, selecione:
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              {[
-                { key: 'rh', label: 'Envolve alguém do Recursos Humanos (RH)' },
-                { key: 'gerencia', label: 'Envolve alguém da Gerência' },
-                { key: 'donos', label: 'Envolve um dos Donos / Sócios da empresa' },
-                { key: 'nenhum', label: 'Nenhum desses (Situação cotidiana ou entre colegas)' },
-                { key: 'prefiroNaoInformar', label: 'Prefiro não informar quem está envolvido' }
-              ].map(opt => (
-                <label 
-                  key={opt.key}
-                  className={`flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                    envolvidos[opt.key] 
-                      ? 'border-amber-500 bg-amber-50 text-amber-950 font-bold' 
-                      : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <input 
-                    type="checkbox"
-                    checked={envolvidos[opt.key]}
-                    onChange={() => handleEnvolvidosChange(opt.key)}
-                    className="w-4 h-4 rounded text-amber-600 border-slate-300 focus:ring-amber-500 cursor-pointer"
+              <>
+                {qr && (
+                  <img
+                    className="ea-qr"
+                    src={qr}
+                    alt="QR Code para acesso ao Estamos Aqui"
                   />
-                  <span className="text-xs">{opt.label}</span>
-                </label>
-              ))}
-            </div>
+                )}
 
-            <div className="pt-3 border-t border-slate-100 space-y-3">
-              <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Selecione o destinatário do seu relato:
-              </label>
+                <p>
+                  Abra a câmera do celular,
+                  aponte para o código e toque
+                  no endereço exibido.
+                </p>
 
-              {todosBloqueados ? (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-                  <b>Todos os destinatários internos foram indicados.</b>
-                  <p className="mt-1">Neste caso, a empresa orienta buscar auxílio externo independente ou órgãos de fiscalização do trabalho.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    { id: 'rh', label: 'Recursos Humanos (RH)', bloqueado: rhBloqueado, sub: 'Recebido pela equipe de RH.' },
-                    { id: 'gerencia', label: 'Gerência Operacional', bloqueado: gerenciaBloqueada, sub: 'Recebido pela liderança da área.' },
-                    { id: 'donos', label: 'Donos / Sócios', bloqueado: donosBloqueados, sub: 'Acesso reservado aos sócios.' },
-                    { id: 'nao_sei', label: 'Não sei para quem enviar', bloqueado: rhBloqueado, sub: 'Direciona ao RH para triagem.' }
-                  ].map(d => (
-                    <label 
-                      key={d.id}
-                      className={`p-3.5 rounded-2xl border transition-all ${
-                        d.bloqueado 
-                          ? 'border-slate-200 bg-slate-100 opacity-50 cursor-not-allowed' 
-                          : destinatario === d.id
-                            ? 'border-amber-500 bg-amber-50/80 text-amber-950 shadow-sm font-bold'
-                            : 'border-slate-200 bg-white hover:bg-slate-50 cursor-pointer'
-                      }`}
-                    >
-                      <input 
-                        type="radio" 
-                        name="destinatario_page_clean"
-                        disabled={d.bloqueado}
-                        checked={destinatario === d.id}
-                        onChange={() => setDestinatario(d.id)}
-                        className="sr-only"
-                      />
-                      <span className={`text-xs block ${d.bloqueado ? 'line-through text-slate-400' : 'font-bold'}`}>
-                        {d.label}
-                      </span>
-                      <span className="text-[10px] text-slate-500 block mt-0.5">
-                        {d.bloqueado ? 'Bloqueado por conflito indicado' : d.sub}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
+                <code className="ea-url">{url}</code>
 
-            <div className="pt-3 flex items-center justify-between border-t border-slate-100">
-              <button
-                onClick={() => setStep('escolha')}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold"
-              >
-                Voltar
-              </button>
-              <button
-                disabled={!destinatario || todosBloqueados}
-                onClick={() => setStep('formulario')}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <span>Continuar</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+                <div className="ea-mobile-actions">
 
-        {/* ============================================================ */}
-        {/* PASSO 3: FORMULÁRIO DO RELATO                                */}
-        {/* ============================================================ */}
-        {step === 'formulario' && (
-          <div className="space-y-5 animate-fade-in">
-            <div className="border-b border-slate-100 pb-3">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800 block mb-0.5">
-                Etapa 2 de 3 • Mensagem
-              </span>
-              <h2 className="text-lg font-black text-slate-900">
-                {tipoCanal === 'apoio' ? 'Em que podemos apoiar você?' : 'Descreva a situação com tranquilidade'}
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Não é necessário colocar seu nome.
-              </p>
-            </div>
-
-            {/* RISCO IMEDIATO */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <label className="block text-xs font-bold text-slate-800">
-                Existe alguma situação de perigo imediato para você ou outra pessoa? *
-              </label>
-              <div className="flex gap-2">
-                {[
-                  { id: 'nao', label: 'Não' },
-                  { id: 'sim', label: 'Sim' },
-                  { id: 'nao_sei', label: 'Não sei avaliar' }
-                ].map(r => (
                   <button
                     type="button"
-                    key={r.id}
-                    onClick={() => setRiscoImediato(r.id)}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                      riscoImediato === r.id 
-                        ? 'border-amber-500 bg-amber-50 text-amber-900 font-bold' 
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-                    }`}
+                    onClick={copy}
                   >
-                    {r.label}
+                    <Copy size={16}/>
+                    Copiar link
                   </button>
-                ))}
-              </div>
 
-              {(riscoImediato === 'sim' || riscoImediato === 'nao_sei') && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-                  <b>Aviso importante:</b> Este canal não possui atendimento imediato. Em emergências graves, procure auxílio policial (190) ou médico (192). O relato será marcado como prioritário internamente.
-                </div>
-              )}
-            </div>
-
-            {/* ASSUNTOS */}
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                Qual é o assunto principal? *
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {(tipoCanal === 'apoio' ? listaAssuntosApoio : listaAssuntosDenuncia).map(item => {
-                  const ativo = tipoCanal === 'apoio' 
-                    ? assuntosApoio.includes(item) 
-                    : assuntosDenuncia.includes(item);
-
-                  return (
-                    <button
-                      type="button"
-                      key={item}
-                      onClick={() => {
-                        if (tipoCanal === 'apoio') toggleAssunto(item, assuntosApoio, setAssuntosApoio);
-                        else toggleAssunto(item, assuntosDenuncia, setAssuntosDenuncia);
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all text-left cursor-pointer ${
-                        ativo 
-                          ? 'border-amber-500 bg-amber-50 text-amber-950 font-bold' 
-                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                      }`}
+                  {qr && (
+                    <a
+                      href={qr}
+                      download="Estamos-Aqui-QR.png"
                     >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                      <Download size={16}/>
+                      Baixar QR
+                    </a>
+                  )}
 
-            {/* TEXTO PRINCIPAL */}
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
-                {tipoCanal === 'apoio' ? 'Explique sua necessidade de apoio: *' : 'Descreva os fatos: *'}
-              </label>
-              <textarea 
-                rows="4"
-                value={tipoCanal === 'apoio' ? explicacaoApoio : descricaoDenuncia}
-                onChange={e => {
-                  if (tipoCanal === 'apoio') setExplicacaoApoio(e.target.value);
-                  else setDescricaoDenuncia(e.target.value);
-                }}
-                placeholder={tipoCanal === 'apoio' 
-                  ? "Conte o que tem enfrentado e como podemos apoiar você..." 
-                  : "Descreva a situação. Se for citar colegas ou líderes, use apenas iniciais, cargo ou setor..."}
-                className="w-full p-3.5 rounded-2xl border border-slate-300 bg-white text-slate-800 text-xs shadow-inner focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 resize-none leading-relaxed"
-              />
-            </div>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink size={16}/>
+                    Abrir canal
+                  </a>
 
-            {/* CAMPOS OPCIONAIS */}
-            {tipoCanal === 'apoio' && (
-              <div className="space-y-3 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block">
-                  Informações Opcionais
-                </span>
-
-                <div>
-                  <label className="block text-[10px] text-slate-500 mb-0.5">Que ajuda ou orientação espera receber?</label>
-                  <input 
-                    type="text" 
-                    value={ajudaEsperada} 
-                    onChange={e => setAjudaEsperada(e.target.value)} 
-                    placeholder="Ex: Alinhamento de rotina com o gestor..." 
-                    className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
-                  />
                 </div>
-              </div>
+              </>
             )}
 
-            {tipoCanal === 'denuncia' && (
-              <div className="space-y-3 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block">
-                  Informações Opcionais
-                </span>
+            <p role="status">{status}</p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[10px] text-slate-500 mb-0.5">Quando aconteceu ou período?</label>
-                    <input 
-                      type="text" 
-                      value={dataPeriodo} 
-                      onChange={e => setDataPeriodo(e.target.value)} 
-                      placeholder="Ex: Último mês" 
-                      className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-slate-500 mb-0.5">Pessoas envolvidas (Apenas iniciais ou cargo)</label>
-                    <input 
-                      type="text" 
-                      value={envolvidosIniciais} 
-                      onChange={e => setEnvolvidosIniciais(e.target.value)} 
-                      placeholder="Ex: C.S., Analista Fiscal" 
-                      className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="pt-3 flex items-center justify-between border-t border-slate-100">
-              <button
-                onClick={() => setStep('triagem')}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold"
-              >
-                Voltar
-              </button>
-              <button
-                disabled={
-                  !riscoImediato || 
-                  (tipoCanal === 'apoio' ? (!explicacaoApoio.trim() || assuntosApoio.length === 0) : (!descricaoDenuncia.trim() || assuntosDenuncia.length === 0))
-                }
-                onClick={() => setStep('revisao')}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <span>Revisar Respostas</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+          </motion.div>
         )}
+      </AnimatePresence>
 
-        {/* ============================================================ */}
-        {/* PASSO 4: REVISÃO                                             */}
-        {/* ============================================================ */}
-        {step === 'revisao' && (
-          <div className="space-y-5 animate-fade-in">
-            <div className="border-b border-slate-100 pb-3">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800 block mb-0.5">
-                Etapa 3 de 3 • Confirmação
-              </span>
-              <h2 className="text-lg font-black text-slate-900">
-                Revise suas informações
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Confira o conteúdo antes do envio confidencial.
-              </p>
-            </div>
+    </section>
+  );
+}
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3 font-mono text-xs">
-              <div>
-                <span className="text-slate-400 uppercase block font-bold text-[10px]">Tipo:</span>
-                <span className="text-slate-900 font-bold uppercase">
-                  {tipoCanal === 'apoio' ? 'Pedido de Apoio & Orientação' : 'Relato de Conduta'}
-                </span>
-              </div>
+function Experience() {
 
-              <div>
-                <span className="text-slate-400 uppercase block font-bold text-[10px]">Destinatário:</span>
-                <span className="text-slate-900 font-bold">
-                  {destinatario === 'rh' && 'Recursos Humanos (RH)'}
-                  {destinatario === 'gerencia' && 'Gerência Operacional'}
-                  {destinatario === 'donos' && 'Donos / Sócios'}
-                  {destinatario === 'nao_sei' && 'Recursos Humanos (Triagem)'}
-                </span>
-              </div>
+  const [config,setConfig]=useState(null);
+  const [configError,setConfigError]=useState(false);
 
-              <div>
-                <span className="text-slate-400 uppercase block font-bold text-[10px]">Assunto(s):</span>
-                <span className="text-slate-800 font-sans">
-                  {(tipoCanal === 'apoio' ? assuntosApoio : assuntosDenuncia).join(' • ')}
-                </span>
-              </div>
+  const [step,setStep]=useState(0);
+  const [report,setReport]=useState(fresh(null));
 
-              <div>
-                <span className="text-slate-400 uppercase block font-bold text-[10px]">Descrição:</span>
-                <p className="text-slate-700 font-sans whitespace-pre-wrap leading-relaxed mt-1 bg-white p-3 rounded-xl border border-slate-200">
-                  {tipoCanal === 'apoio' ? explicacaoApoio : descricaoDenuncia}
-                </p>
-              </div>
-            </div>
+  const [sending,setSending]=useState(false);
+  const [attempted,setAttempted]=useState(false);
+  const [finished,setFinished]=useState(false);
+  const [error,setError]=useState("");
 
-            <div className="pt-3 flex items-center justify-between border-t border-slate-100">
-              <button
-                disabled={enviando}
-                onClick={() => setStep('formulario')}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold"
-              >
-                Ajustar Texto
-              </button>
+  const request=useRef(null);
+  const busy=useRef(false);
+  const heading=useRef(null);
 
-              <button
-                disabled={enviando}
-                onClick={handleSimularEnvio}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-2 cursor-pointer shadow transition-all"
-              >
-                {enviando ? (
-                  <span>Transmitindo com segurança...</span>
-                ) : (
-                  <span>Confirmar e Enviar</span>
-                )}
-              </button>
-            </div>
-          </div>
-        )}
+  const [choicesRef]=useAutoAnimate({
+    duration:200
+  });
 
-        {/* ============================================================ */}
-        {/* PASSO 5: SUCESSO                                             */}
-        {/* ============================================================ */}
-        {step === 'sucesso' && (
-          <div className="py-10 text-center space-y-4 animate-fade-in max-w-md mx-auto">
-            <div className="w-14 h-14 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-700 flex items-center justify-center mx-auto shadow-md">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
+  const reduce=useReducedMotion();
 
-            <div className="space-y-1">
-              <h3 className="text-xl font-black text-slate-900">
-                Relato Transmitido com Confirmação
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed font-sans">
-                Suas informações foram entregues ao destino selecionado e serão processadas com estrito sigilo.
-              </p>
-            </div>
+  async function loadConfig(signal) {
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-500 text-left space-y-1">
-              <span className="text-slate-800 font-bold block">Orientações:</span>
-              <p>• Não há necessidade de guardar comprovantes.</p>
-              <p>• Você pode fechar esta tela a qualquer momento.</p>
-            </div>
+    setConfigError(false);
 
-            <button
-              onClick={() => window.location.href = '/'}
-              className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
+    try {
+
+      const response=await fetch(
+        API+"/config",
+        {
+          cache:"no-store",
+          credentials:"omit",
+          referrerPolicy:"no-referrer",
+          signal
+        }
+      );
+
+      if(!response.ok) throw new Error();
+
+      setConfig(await response.json());
+
+    } catch(error) {
+
+      if(error.name!=="AbortError") {
+        setConfigError(true);
+      }
+    }
+  }
+
+  useEffect(()=>{
+
+    const controller=new AbortController();
+
+    loadConfig(controller.signal);
+
+    return ()=>controller.abort();
+
+  },[]);
+
+  useEffect(()=>{
+
+    if(step>0 || finished) {
+      heading.current?.focus();
+    }
+
+  },[step,finished]);
+
+  function update(key,value) {
+
+    if(attempted) return;
+
+    setReport(old=>({
+      ...old,
+      [key]:value
+    }));
+
+    setError("");
+  }
+
+  function setField(key,value) {
+
+    if(attempted) return;
+
+    setReport(old=>({
+      ...old,
+      fields:{
+        ...old.fields,
+        [key]:value
+      }
+    }));
+  }
+
+  function toggleInvolved(value) {
+
+    if(attempted) return;
+
+    let next;
+
+    if(["nenhum","prefiro"].includes(value)) {
+
+      next=report.involved.includes(value)
+        ? []
+        : [value];
+
+    } else {
+
+      next=report.involved.filter(
+        item=>!["nenhum","prefiro"].includes(item)
+      );
+
+      next=next.includes(value)
+        ? next.filter(item=>item!==value)
+        : [...next,value];
+    }
+
+    setReport(old=>({
+      ...old,
+      involved:next,
+      destination:""
+    }));
+  }
+
+  function allowed(destination) {
+
+    if (eaPreview) {
+
+      const effective = destination==="incerto"
+        ? "rh"
+        : destination;
+
+      return ["rh","donos"].includes(effective) &&
+        !report.involved.includes(effective);
+    }
+
+    if(!config?.available[destination]) {
+      return false;
+    }
+
+    const effective=destination==="incerto"
+      ? "rh"
+      : destination;
+
+    return !report.involved.includes(effective);
+  }
+
+  function start(type) {
+
+    request.current=null;
+
+    setReport(fresh(type));
+    setStep(1);
+    setError("");
+    setAttempted(false);
+    setFinished(false);
+  }
+
+  function reset() {
+
+    if(busy.current) return;
+
+    request.current=null;
+
+    setReport(fresh(null));
+    setStep(0);
+    setError("");
+    setAttempted(false);
+    setFinished(false);
+  }
+
+  function toggleSubject(subject) {
+
+    update(
+      "subjects",
+      report.subjects.includes(subject)
+        ? report.subjects.filter(
+            item=>item!==subject
+          )
+        : [...report.subjects,subject]
+    );
+  }
+
+  const correctOrigin = Boolean(
+    config?.testMode
+      ? [
+          "http://localhost:8080",
+          "http://127.0.0.1:8080"
+        ].includes(window.location.origin)
+      : config?.url &&
+        window.location.origin ===
+          new URL(config.url).origin
+  );
+
+  const ready=Boolean(
+    config?.enabled && correctOrigin
+  );
+
+  const eaPreview = !ready && Boolean(config) &&
+    ["localhost","127.0.0.1","[::1]"]
+      .includes(window.location.hostname);
+
+
+  const definitions=
+    config?.fields?.[report.type] || [];
+
+  const typeLabel=report.type==="denuncia"
+    ? "Fazer uma denúncia"
+    : "Pedir apoio";
+
+  async function submit() {
+
+    if(
+      !ready ||
+      !allowed(report.destination) ||
+      busy.current
+    ) return;
+
+    if(!request.current) {
+
+      request.current={
+        id:crypto.randomUUID(),
+        time:Date.now()
+      };
+    }
+
+    if(
+      Date.now()-request.current.time>600000
+    ) {
+
+      setError(
+        "O período de tentativa terminou. "+
+        "Não foi possível confirmar a entrega."
+      );
+
+      return;
+    }
+
+    busy.current=true;
+
+    setAttempted(true);
+    setSending(true);
+    setError("");
+
+    try {
+
+      const response=await fetch(
+        API+"/submit",
+        {
+          method:"POST",
+
+          headers:{
+            "Content-Type":"application/json"
+          },
+
+          credentials:"omit",
+          cache:"no-store",
+          referrerPolicy:"no-referrer",
+
+          body:JSON.stringify({
+            ...report,
+            requestId:request.current.id
+          }),
+
+          signal:AbortSignal.timeout(85000)
+        }
+      );
+
+      const result=await response.json();
+
+      if(
+        response.ok &&
+        result.delivered===true
+      ) {
+
+        setReport(fresh(null));
+        request.current=null;
+
+        setFinished(true);
+        setAttempted(false);
+
+      } else {
+
+        throw new Error(result.code);
+      }
+
+    } catch {
+
+      setError(
+        "Não foi possível confirmar a entrega "+
+        "a todos os responsáveis selecionados. "+
+        "Uma entrega parcial ou posterior pode "+
+        "ter ocorrido. Você pode tentar confirmar "+
+        "novamente nesta mesma tela, sem criar "+
+        "uma nova solicitação."
+      );
+
+    } finally {
+
+      busy.current=false;
+      setSending(false);
+    }
+  }
+
+  const anyDestination=config &&
+    Object.values(config.available).some(Boolean);
+
+  return (
+    <div className="ea-root">
+
+      <header className="ea-intro">
+
+  <div className="ea-intro-copy">
+
+    <div className="ea-kicker">
+      <span/>
+      CANAL DE DENÚNCIAS E APOIO
+    </div>
+
+    <h1>
+      Existe espaço
+      <span> para a sua voz.</span>
+    </h1>
+
+    <p>
+      Compartilhe uma situação, procure orientação
+      ou peça apoio. Este é um espaço da Qualibra
+      dedicado ao respeito e à escuta.
+    </p>
+
+    <div className="ea-principles">
+
+      <span>
+        <ShieldCheck size={17}/>
+        Sem identificação solicitada
+      </span>
+
+      <span>
+        <Lock size={16}/>
+        Destino restrito aos responsáveis
+      </span>
+
+    </div>
+
+    <span className="ea-audience">
+      Para funcionários, aprendizes e estagiários.
+    </span>
+
+  </div>
+
+  <WelcomeArt/>
+
+</header>
+
+<section className="ea-privacy-banner">
+
+  <div className="ea-privacy-icon">
+    <Smartphone size={29} strokeWidth={1.6}/>
+  </div>
+
+  <div className="ea-privacy-content">
+
+    <span className="ea-privacy-kicker">
+      RECOMENDAÇÃO DE PRIVACIDADE
+    </span>
+
+    <h2>Prefira utilizar seu celular pessoal.</h2>
+
+    <p>
+      Recomendamos fortemente que você acesse
+      este canal pelo seu próprio celular,
+      conectado à rede autorizada da Qualibra.
+      Computadores corporativos e a rede podem
+      manter registros técnicos de acesso.
+    </p>
+
+    <small>
+      O uso de um dispositivo pessoal não garante
+      anonimato absoluto. Você também pode
+      continuar neste dispositivo.
+    </small>
+
+  </div>
+
+  <a
+    className="ea-privacy-action"
+    href="#ea-mobile-access"
+  >
+    <Smartphone size={17}/>
+    Acessar QR Code
+    <ArrowRight size={16}/>
+  </a>
+
+</section>
+
+      
+
+<div className="ea-layout">
+
+        <aside className="ea-side">
+
+          <MobileAccess url={config?.url || "http://portalqualibra.local/estamos-aqui"}/>
+
+          <Notice>
+            <strong>Preserve sua privacidade.</strong>
+            <p>
+              Não informe seu nome, e-mail,
+              CPF ou outros dados pessoais
+              desnecessários.
+            </p>
+          </Notice>
+
+          <Notice>
+            <strong>Sobre o funcionamento</strong>
+
+            <p>
+              Não solicitamos identificação.
+              O relato não é gravado pelo
+              formulário no navegador nem
+              em banco local.
+            </p>
+
+            <p>
+              Dispositivos, redes corporativas
+              e serviços de entrega podem manter
+              registros técnicos.
+            </p>
+          </Notice>
+
+          <Notice urgent>
+            <strong>Não é um canal de emergência.</strong>
+
+            <p>
+              Em caso de perigo imediato, procure
+              um local seguro e os serviços de
+              emergência adequados:
+              190 (Polícia) ou 192 (SAMU).
+            </p>
+          </Notice>
+
+        </aside>
+
+        <main className="ea-form-panel">
+
+          {config?.testMode && correctOrigin && (
+            <div
+              className="ea-smtp-test-notice"
+              style={{marginBottom:20}}
             >
-              Voltar à Página Inicial
-            </button>
-          </div>
-        )}
+              <Notice urgent>
+                <strong>Ambiente de desenvolvimento</strong>
+                <p>
+                  O formulário está liberado para testes.
+                  Utilize somente informações fictícias.
+                  Ao confirmar o envio, os responsáveis
+                  selecionados receberão um e-mail técnico,
+                  sem o conteúdo digitado.
+                </p>
+              </Notice>
+            </div>
+          )}
 
+          {eaPreview && (
+            <div style={{marginBottom:20}}>
+              <Notice urgent>
+                <strong>Ambiente de demonstração técnica</strong>
+                <p>
+                  Todas as etapas podem ser conferidas.
+                  Utilize exclusivamente informações fictícias.
+                  O envio real permanece bloqueado até a
+                  ativação segura do canal.
+                </p>
+              </Notice>
+            </div>
+          )}
+
+          {!finished && step>0 && (
+            <div className="ea-progress">
+
+              {["Triagem","Relato","Revisão"]
+                .map((label,index)=>(
+                  <div
+                    key={label}
+                    className={
+                      step>=index+1
+                        ? "active"
+                        : ""
+                    }
+                  >
+                    <span>{index+1}</span>
+                    {label}
+                  </div>
+                ))
+              }
+
+            </div>
+          )}
+
+          <AnimatePresence mode="wait">
+
+            <motion.div
+              key={finished?"finished":step}
+              className="ea-step"
+              initial={
+                reduce
+                  ? false
+                  : {opacity:0,y:9}
+              }
+              animate={{opacity:1,y:0}}
+              exit={{opacity:0,y:-6}}
+              transition={{duration:reduce?0:.24}}
+            >
+
+              {finished ? (
+
+                <div className="ea-success">
+
+                  <CheckCircle2 size={52}/>
+
+                  <h2
+                    ref={heading}
+                    tabIndex={-1}
+                  >
+                    Recebimento pelo servidor confirmado.
+                  </h2>
+
+                  <p>
+                    O servidor de e-mail da Qualibra
+                    aceitou a mensagem. Isso não
+                    significa que o relato já foi
+                    lido ou analisado.
+                  </p>
+
+                  <p>
+                    Nesta etapa não há protocolo,
+                    resposta individual ou
+                    acompanhamento pelo sistema.
+                  </p>
+
+                  <button
+                    className="ea-primary"
+                    onClick={reset}
+                  >
+                    Encerrar
+                  </button>
+
+                </div>
+
+              ) : step===0 ? (
+
+  <>
+
+    <div className="ea-section-kicker">
+      INICIAR ATENDIMENTO
+    </div>
+
+    <h2>Como podemos ajudar?</h2>
+
+    <p className="ea-muted">
+      Escolha a opção que melhor representa
+      o que você está vivendo.
+    </p>
+
+    {!config && !configError && (
+      <div className="ea-system-status" role="status">
+        <Loader2 size={17}/>
+        Verificando disponibilidade do canal...
+      </div>
+    )}
+
+    {configError && (
+      <Notice urgent>
+
+        Não foi possível conectar ao servidor.
+        Verifique sua conexão com a rede interna.
+
+        <button
+          type="button"
+          onClick={()=>loadConfig()}
+        >
+          Tentar novamente
+        </button>
+
+      </Notice>
+    )}
+
+    {config && !eaPreview &&
+      (!ready || !anyDestination) && (
+
+      <Notice urgent>
+        <strong>Envio temporariamente indisponível.</strong>
+        <p>
+          O canal ainda precisa ser habilitado
+          pelo responsável técnico.
+          Nenhum relato será enviado nesta condição.
+        </p>
+      </Notice>
+    )}
+
+    <div className="ea-entry-grid">
+
+      <motion.button
+        type="button"
+        className="ea-entry ea-entry-report"
+        disabled={
+          !eaPreview &&
+          (!ready || !anyDestination)
+        }
+        whileHover={reduce ? {} : {y:-3}}
+        whileTap={reduce ? {} : {scale:.985}}
+        onClick={()=>start("denuncia")}
+      >
+
+        <span className="ea-entry-top">
+
+          <span className="ea-entry-icon">
+            <FileWarning
+              size={27}
+              strokeWidth={1.6}
+            />
+          </span>
+
+          <span className="ea-entry-index">01</span>
+
+        </span>
+
+        <strong>Fazer uma denúncia</strong>
+
+        <small>
+          Relate situações de assédio,
+          discriminação, violência, irregularidades
+          ou outras condutas que precisam ser analisadas.
+        </small>
+
+        <span className="ea-entry-link">
+          Iniciar denúncia
+          <ArrowRight size={17}/>
+        </span>
+
+      </motion.button>
+
+      <motion.button
+        type="button"
+        className="ea-entry ea-entry-support"
+        disabled={
+          !eaPreview &&
+          (!ready || !anyDestination)
+        }
+        whileHover={reduce ? {} : {y:-3}}
+        whileTap={reduce ? {} : {scale:.985}}
+        onClick={()=>start("apoio")}
+      >
+
+        <span className="ea-entry-top">
+
+          <span className="ea-entry-icon">
+            <HeartHandshake
+              size={29}
+              strokeWidth={1.6}
+            />
+          </span>
+
+          <span className="ea-entry-index">02</span>
+
+        </span>
+
+        <strong>Pedir apoio</strong>
+
+        <small>
+          Compartilhe dificuldades na rotina,
+          conflitos, preocupações com o bem-estar
+          ou situações em que precisa de orientação.
+        </small>
+
+        <span className="ea-entry-link">
+          Solicitar apoio
+          <ArrowRight size={17}/>
+        </span>
+
+      </motion.button>
+
+    </div>
+
+    <div className="ea-entry-notes">
+
+      <div>
+        <ShieldCheck size={19}/>
+        <span>
+          <strong>Sem login</strong>
+          Não é necessário criar uma conta.
+        </span>
       </div>
 
-      {/* NOTA DE AUDITORIA */}
-      <div className="text-center text-[10px] font-mono text-slate-400 space-y-0.5 pt-2">
-        <p>Programa de Integridade e Acolhimento • Grupo Qualibra Contabilidade</p>
-        <p>© 2026 GRUPO QUALIBRA CONTABILIDADE</p>
+      <div>
+        <MessageCircle size={19}/>
+        <span>
+          <strong>Com suas próprias palavras</strong>
+          Não inclua dados pessoais desnecessários.
+        </span>
       </div>
 
     </div>
+
+    <div className="ea-entry-bottom">
+      Não são permitidos anexos. Nesta etapa,
+      não há protocolo ou resposta individual.
+    </div>
+
+  </>
+) : step===1 ? (
+
+                <>
+                  <h2
+                    ref={heading}
+                    tabIndex={-1}
+                  >
+                    Antes de continuar
+                  </h2>
+
+                  <fieldset>
+                    <legend>Há risco imediato?</legend>
+
+                    {config.risks.map(risk=>(
+                      <Choice
+                        key={risk}
+                        label={risk}
+                        selected={report.risk===risk}
+                        onClick={()=>update("risk",risk)}
+                      />
+                    ))}
+                  </fieldset>
+
+                  {report.risk && report.risk!=="Não" && (
+                    <Notice urgent>
+                      Procure ajuda imediata se houver
+                      risco à sua integridade ou de
+                      outras pessoas. Este canal não
+                      possui atendimento em tempo real.
+                      Seu relato será sinalizado ao
+                      destinatário.
+                    </Notice>
+                  )}
+
+                  <fieldset>
+
+                    <legend>
+                      A situação envolve algum destes responsáveis?
+                    </legend>
+
+                    <p className="ea-muted">
+                      Você pode selecionar mais de um.
+                    </p>
+
+                    {Object.entries(
+                      config.involvedLabels
+                    ).map(([key,label])=>(
+                      <Choice
+                        key={key}
+                        label={label}
+                        selected={
+                          report.involved.includes(key)
+                        }
+                        onClick={()=>toggleInvolved(key)}
+                      />
+                    ))}
+
+                  </fieldset>
+
+                  <fieldset ref={choicesRef}>
+
+                    <legend>
+                      Para quem deseja enviar?
+                    </legend>
+
+                    {Object.entries(
+                      config.destinationLabels
+                    ).map(([key,label])=>(
+                      <Choice
+                        key={key}
+                        label={label}
+                        selected={
+                          report.destination===key
+                        }
+                        disabled={!allowed(key)}
+                        onClick={()=>update(
+                          "destination",key
+                        )}
+                      />
+                    ))}
+
+                  </fieldset>
+
+                  {!Object.keys(
+                    config.available
+                  ).some(allowed) && (
+                    <Notice urgent>
+                      Nenhum destinatário elegível
+                      está disponível neste momento.
+                      O relato não será redirecionado
+                      a outra pessoa. A empresa ainda
+                      precisa definir o procedimento
+                      alternativo para essa situação.
+                    </Notice>
+                  )}
+
+                  <div className="ea-actions">
+
+                    <button
+                      className="ea-secondary"
+                      onClick={reset}
+                    >
+                      <ArrowLeft size={17}/>
+                      Voltar
+                    </button>
+
+                    <button
+                      className="ea-primary"
+                      disabled={
+                        !report.risk ||
+                        !report.involved.length ||
+                        !report.destination ||
+                        !allowed(report.destination)
+                      }
+                      onClick={()=>setStep(2)}
+                    >
+                      Continuar
+                      <ArrowRight size={17}/>
+                    </button>
+
+                  </div>
+                </>
+
+              ) : step===2 ? (
+
+                <>
+                  <h2
+                    ref={heading}
+                    tabIndex={-1}
+                  >
+                    {typeLabel}
+                  </h2>
+
+                  <fieldset>
+
+                    <legend>Assuntos</legend>
+
+                    <p className="ea-muted">
+                      Selecione quantos desejar.
+                    </p>
+
+                    {config.subjects[report.type]
+                      .map(subject=>(
+                        <Choice
+                          key={subject}
+                          label={subject}
+                          selected={
+                            report.subjects.includes(subject)
+                          }
+                          onClick={()=>toggleSubject(subject)}
+                        />
+                      ))
+                    }
+
+                  </fieldset>
+
+                  <label className="ea-field">
+
+                    <strong>
+                      {report.type==="denuncia"
+                        ? "Descreva o que aconteceu."
+                        : "Explique em que precisa de apoio."
+                      }
+                      {" *"}
+                    </strong>
+
+                    <textarea
+                      rows={7}
+                      maxLength={12000}
+                      autoComplete="off"
+                      spellCheck={false}
+                      autoCorrect="off"
+                      value={report.description}
+                      onChange={event=>update(
+                        "description",
+                        event.target.value
+                      )}
+                      placeholder="Escreva com suas próprias palavras, sem se identificar."
+                    />
+
+                    <small>
+                      Campo obrigatório. Não inclua nomes
+                      completos ou dados pessoais
+                      desnecessários.
+                    </small>
+
+                  </label>
+
+                  <div className="ea-optional">
+
+                    <h3>Informações complementares</h3>
+
+                    <p className="ea-muted">
+                      Todos os campos abaixo são opcionais.
+                    </p>
+
+                    {definitions.map(field=>(
+                      <label
+                        className="ea-field"
+                        key={field.key}
+                      >
+
+                        <strong>{field.label}</strong>
+
+                        {field.options ? (
+
+                          <select
+                            value={
+                              report.fields[field.key] || ""
+                            }
+                            onChange={event=>setField(
+                              field.key,
+                              event.target.value
+                            )}
+                          >
+                            <option value="">
+                              Não responder
+                            </option>
+
+                            {field.options.map(option=>(
+                              <option key={option}>
+                                {option}
+                              </option>
+                            ))}
+
+                          </select>
+
+                        ) : (
+
+                          <textarea
+                            rows={2}
+                            maxLength={2000}
+                            autoComplete="off"
+                            spellCheck={false}
+                            autoCorrect="off"
+                            value={
+                              report.fields[field.key] || ""
+                            }
+                            onChange={event=>setField(
+                              field.key,
+                              event.target.value
+                            )}
+                          />
+
+                        )}
+
+                      </label>
+                    ))}
+
+                  </div>
+
+                  <div className="ea-actions">
+
+                    <button
+                      className="ea-secondary"
+                      onClick={()=>setStep(1)}
+                    >
+                      <ArrowLeft size={17}/>
+                      Voltar
+                    </button>
+
+                    <button
+                      className="ea-primary"
+                      disabled={!report.description.trim()}
+                      onClick={()=>setStep(3)}
+                    >
+                      Revisar relato
+                      <ArrowRight size={17}/>
+                    </button>
+
+                  </div>
+                </>
+
+              ) : (
+
+                <>
+                  <h2
+                    ref={heading}
+                    tabIndex={-1}
+                  >
+                    Revise antes de enviar
+                  </h2>
+
+                  <p className="ea-muted">
+                    Confira as informações e o
+                    destinatário escolhido.
+                  </p>
+
+                  <div className="ea-review">
+
+                    <dl>
+
+                      <dt>Tipo de atendimento</dt>
+                      <dd>{typeLabel}</dd>
+
+                      <dt>Destinatário</dt>
+                      <dd>
+                        {config.destinationLabels[
+                          report.destination
+                        ]}
+                      </dd>
+
+                      <dt>Risco imediato</dt>
+                      <dd>{report.risk}</dd>
+
+                      <dt>Possíveis envolvidos</dt>
+                      <dd>
+                        {report.involved.map(
+                          key=>config.involvedLabels[key]
+                        ).join(", ")}
+                      </dd>
+
+                      <dt>Assuntos</dt>
+                      <dd>
+                        {report.subjects.join("; ") ||
+                          "Não informados"}
+                      </dd>
+
+                      <dt>Relato</dt>
+                      <dd>{report.description}</dd>
+
+                      {definitions.map(field=>(
+                        <React.Fragment key={field.key}>
+                          <dt>{field.label}</dt>
+                          <dd>
+                            {report.fields[field.key] ||
+                              "Não informado"}
+                          </dd>
+                        </React.Fragment>
+                      ))}
+
+                    </dl>
+
+                  </div>
+
+                  <Notice>
+                    O canal não oferece resposta
+                    individual, protocolo, complementação
+                    ou acompanhamento nesta etapa.
+                  </Notice>
+
+                  {!ready && (
+                    <Notice urgent>
+                      O envio real permanece desativado
+                      neste endereço.
+                    </Notice>
+                  )}
+
+                  {error && (
+                    <div role="alert">
+                      <Notice urgent>{error}</Notice>
+                    </div>
+                  )}
+
+                  {sending && (
+                    <p role="status" className="ea-sending">
+                      <Loader2 size={19}/>
+                      Aguardando confirmação do
+                      serviço de entrega...
+                    </p>
+                  )}
+
+                  <div className="ea-actions">
+
+                    <button
+                      className="ea-secondary"
+                      disabled={sending}
+                      onClick={()=>
+                        attempted ? reset() : setStep(2)
+                      }
+                    >
+                      {attempted
+                        ? "Encerrar"
+                        : "Editar respostas"
+                      }
+                    </button>
+
+                    <button
+                      className="ea-primary"
+                      disabled={
+                        sending ||
+                        !ready ||
+                        !allowed(report.destination)
+                      }
+                      onClick={submit}
+                    >
+                      {sending
+                        ? "Aguardando entrega"
+                        : attempted
+                          ? "Tentar novamente"
+                          : "Confirmar e enviar"
+                      }
+
+                      {!sending && <ArrowRight size={17}/>}
+
+                    </button>
+
+                  </div>
+
+                  {attempted && !sending && (
+                    <p className="ea-muted">
+                      Ao encerrar, as respostas serão
+                      descartadas desta interface.
+                      Uma entrega ainda não confirmada
+                      pode ter ocorrido.
+                    </p>
+                  )}
+                </>
+              )}
+
+            </motion.div>
+          </AnimatePresence>
+
+        </main>
+      </div>
+
+    </div>
+  );
+}
+
+export function EstamosAquiPage() {
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Experience/>
+    </MotionConfig>
   );
 }
 
