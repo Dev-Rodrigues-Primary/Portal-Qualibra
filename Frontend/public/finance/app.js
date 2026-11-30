@@ -1135,4 +1135,5 @@ async function load(syncTax = true) {
 }
 shell.textContent='Conectando ao ambiente financeiro...';
 await load();
+
 await autoGenerate().catch(error=>toast(error.message));
