@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 
 import PrismIllustration from "./PrismIllustration";
+import PrismScrollHub from "./PrismScrollHub";
 import "./prism.css";
 
 gsap.registerPlugin(useGSAP);
@@ -1230,7 +1231,10 @@ function Experience() {
             }}
             style={{transformPerspective:1400}}
           >
-            <Hub
+            <PrismScrollHub
+              sectors={sectors}
+              Core={Core}
+              Overview={Hub}
               active={active}
               onActive={setActive}
               onOpen={open}
