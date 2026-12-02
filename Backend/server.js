@@ -1,3 +1,4 @@
+import pqEstamosAquiChannel from './estamos-aqui-channel.js';
 import technologyRouter, {technologyObserve} from './technology-router.js';
 import estamosAquiRouter from './estamos-aqui.js';
 import express from 'express';
@@ -9,6 +10,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// PQ_ESTAMOS_AQUI_V2
+app.use('/api/estamos-aqui', pqEstamosAquiChannel);
+
 app.use(technologyObserve);
 app.use('/api/technology',technologyRouter);
 

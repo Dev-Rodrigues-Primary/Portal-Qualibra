@@ -1,1721 +1,1283 @@
 import React,{
-  useState,
-  useEffect,
-  useRef
+  useState,useEffect,useRef
 } from "react";
 
+import {Link} from "react-router-dom";
+
 import {
-  motion,
-  AnimatePresence,
-  MotionConfig,
-  useReducedMotion
+  motion,AnimatePresence,useReducedMotion
 } from "motion/react";
 
-import gsap from "gsap";
-import {useGSAP} from "@gsap/react";
-import {useAutoAnimate} from "@formkit/auto-animate/react";
-
-import QRCode from "qrcode";
-
 import {
-  HeartHandshake,
-  MessageCircle,
-  FileWarning,
-  ShieldCheck,
-  Smartphone,
-  ArrowRight,
-  ArrowLeft,
-  CheckCircle2,
-  AlertTriangle,
-  Copy,
-  Download,
-  ExternalLink,
-  Loader2,
-  Lock,
-  X
+  ArrowRight,ArrowLeft,ArrowUpRight,
+  Heart,HeartHandshake,MessageCircle,
+  ShieldCheck,Smartphone,Copy,X,
+  Check,Send,Lightbulb
 } from "lucide-react";
 
+import qrImage from "./mobile-channel.svg";
 import "./estamos-aqui.css";
 
-gsap.registerPlugin(useGSAP);
+const endpoint="/api/estamos-aqui";
+const mobileAddress="https://portalqualibra.local/estamos-aqui";
 
-const API="/api/estamos-aqui";
+const eaSchema = {
+  relato: {
+    title: "Fazer uma denúncia",
+    description: "Relate uma situação que precisa de atenção.",
+    prompt: "Descreva o que aconteceu.",
+    subjects: [
+      "Assédio moral, humilhação ou constrangimento",
+      "Assédio sexual",
+      "Discriminação ou preconceito",
+      "Ameaças, agressões ou violência",
+      "Retaliação por relatar uma situação",
+      "Fraudes, irregularidades ou desvios de conduta",
+      "Riscos à saúde ou à segurança no trabalho",
+      "Outro assunto / Prefiro descrever"
+    ],
+    fields: [
+      ["periodo","Data ou período"],
+      ["local","Local ou setor"],
+      ["frequencia","Frequência",[
+        "Uma vez","Mais de uma vez","Não sei informar"
+      ]],
+      ["continua","Continua acontecendo?",[
+        "Sim","Não","Não sei informar"
+      ]],
+      ["relacao","Qual a sua relação com o fato?",[
+        "Aconteceu comigo","Presenciei",
+        "Soube por outra pessoa","Outro"
+      ]],
+      ["testemunhas","Há testemunhas?",[
+        "Sim","Não","Não sei informar"
+      ]],
+      ["pessoas","Envolvidos: somente iniciais, cargo ou setor"]
+    ]
+  },
 
-const fresh = type=>({
-  type,
-  risk:"",
-  involved:[],
-  destination:"",
-  subjects:[],
-  description:"",
-  fields:{}
-});
+  apoio: {
+    title: "Pedir apoio",
+    description: "Encontre espaço para compartilhar suas dificuldades.",
+    prompt: "Explique em que você precisa de apoio.",
+    subjects: [
+      "Conflitos e relacionamentos no trabalho",
+      "Sobrecarga ou dificuldades na rotina de trabalho",
+      "Sofrimento emocional",
+      "Orientação sobre como agir em uma situação",
+      "Direitos, procedimentos ou dúvidas internas",
+      "Outro assunto / Prefiro descrever"
+    ],
+    fields: [
+      ["ajuda","Que ajuda ou orientação espera receber?"],
+      ["impacto","Como a situação afeta seu trabalho ou bem-estar?"],
+      ["tempo","Há quanto tempo acontece?"],
+      ["continua","Continua acontecendo?",[
+        "Sim","Não","Não sei informar"
+      ]],
+      ["buscou","Já buscou ajuda na empresa?",[
+        "Sim","Não","Prefiro não informar"
+      ]]
+    ]
+  }
+};
 
-function WelcomeArt() {
+const riskOptions=[
+  "Sim","Não","Não sei avaliar"
+];
 
-  const scope=useRef(null);
-  const reduce=useReducedMotion();
+const conflictOptions={
+  rh:"Recursos Humanos",
+  gerencia:"Gerência",
+  nenhum:"Nenhum desses",
+  prefiro:"Prefiro não informar"
+};
 
-  useGSAP(()=>{
-    if(reduce) return;
+const sectorNames={
+  rh:"Recursos Humanos",
+  gerencia:"Gerência",
+  "nao-sei":"Recursos Humanos"
+};
 
-    gsap.fromTo(
-      ".ea-art-person",
-      {opacity:0,y:14},
-      {
-        opacity:1,
-        y:0,
-        stagger:.14,
-        duration:.85,
-        ease:"power3.out"
-      }
-    );
-
-    gsap.fromTo(
-      ".ea-art-dialog",
-      {opacity:0,scale:.86},
-      {
-        opacity:1,
-        scale:1,
-        duration:.7,
-        delay:.22,
-        stagger:.13,
-        ease:"back.out(1.4)"
-      }
-    );
-  },{scope});
+function HumanIllustration(){
 
   return (
-    <div
-      ref={scope}
+
+    <svg
       className="ea-human-art"
+      viewBox="0 0 500 350"
+      fill="none"
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 440 300"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <radialGradient id="ea-human-halo">
-            <stop offset="0%" stopColor="#F1DADD"/>
-            <stop offset="100%" stopColor="#FBF7F7"/>
-          </radialGradient>
 
-          <linearGradient id="ea-human-shirt">
-            <stop offset="0%" stopColor="#AC4755"/>
-            <stop offset="100%" stopColor="#873240"/>
-          </linearGradient>
-        </defs>
+      <path
+        d="M55 200Q-10 85 121 43Q258 -22 373 54Q490 92 448 224Q412 336 239 315Q100 347 55 200Z"
+        fill="#F3E0D8"
+      />
 
-        <ellipse
-          cx="230" cy="146"
-          rx="174" ry="133"
-          fill="url(#ea-human-halo)"
-        />
+      <ellipse
+        cx="250" cy="308"
+        rx="204" ry="14"
+        fill="#DEC4BA"
+        opacity=".3"
+      />
 
-        <ellipse
-          cx="230" cy="146"
-          rx="157" ry="118"
-          stroke="#DFC4CA"
-          strokeDasharray="3 8"
-          fill="none"
-        />
+      <path
+        d="M63 302Q33 251 48 225Q75 237 63 302M63 302Q78 250 101 267Q93 295 63 302"
+        fill="#92AF98"
+      />
 
-        <ellipse
-          cx="226" cy="270"
-          rx="145" ry="11"
-          fill="#CBB4B9"
-          opacity=".2"
-        />
+      <path
+        d="M432 304Q399 243 417 220Q447 238 432 304M432 304Q455 253 477 272Q464 303 432 304"
+        fill="#A8BA9F"
+      />
 
-        <g className="ea-art-person">
+      <path
+        d="M62 302H105M415 304H463"
+        stroke="#8CA18C"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
 
-          <path
-            d="M69 263 Q72 190 112 174
-               Q151 160 179 184
-               Q209 210 216 263 Z"
-            fill="url(#ea-human-shirt)"
-          />
+      {/* Banco */}
 
-          <path
-            d="M127 162 L128 184
-               Q145 202 163 184
-               L158 154 Z"
-            fill="#C58D7D"
-          />
+      <path
+        d="M155 224H349L365 244H139Z"
+        fill="#DDB7A4"
+      />
 
-          <ellipse
-            cx="144" cy="124"
-            rx="36" ry="43"
-            fill="#DDAA98"
-          />
+      <path
+        d="M150 241L139 308M353 241L366 308"
+        stroke="#977868"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
 
-          <path
-            d="M107 130
-               Q91 84 119 73
-               Q151 48 180 83
-               L181 115
-               Q153 112 141 92
-               Q128 116 107 130 Z"
-            fill="#40353B"
-          />
+      {/* Pessoa esquerda */}
 
-          <path
-            d="M108 104 Q97 147 116 163
-               L119 119 Z"
-            fill="#40353B"
-          />
+      <path
+        d="M145 213Q133 244 174 251L215 265L203 302H243L255 253Q255 233 218 221Z"
+        fill="#53566F"
+      />
 
-          <ellipse
-            cx="111" cy="129"
-            rx="7" ry="10"
-            fill="#DDAA98"
-          />
+      <path
+        d="M203 301H243L260 312H195Q188 309 203 301Z"
+        fill="#463C49"
+      />
 
-          <circle
-            cx="160" cy="125"
-            r="2.5"
-            fill="#47343A"
-          />
+      <path
+        d="M158 142Q111 160 139 225H222Q237 166 200 143Z"
+        fill="#B77785"
+      />
 
-          <path
-            d="M153 143 Q161 148 168 141"
-            stroke="#9D5F58"
-            strokeWidth="2"
-            strokeLinecap="round"
-            fill="none"
-          />
+      <path
+        d="M151 170Q172 215 215 206L246 187"
+        stroke="#C38970"
+        strokeWidth="17"
+        strokeLinecap="round"
+      />
 
-          <path
-            d="M167 208
-               Q184 224 209 217
-               L230 208"
-            stroke="#DDAA98"
-            strokeWidth="18"
-            strokeLinecap="round"
-            fill="none"
-          />
+      <path
+        d="M181 124V148H202V123"
+        fill="#C38B72"
+      />
 
-          <path
-            d="M103 211 L98 263"
-            stroke="#772D38"
-            strokeWidth="2"
-            opacity=".4"
-          />
+      <path
+        d="M154 95Q141 58 177 54Q220 54 219 92L211 124L179 132Q153 123 154 95Z"
+        fill="#493848"
+      />
 
-        </g>
+      <ellipse
+        cx="188" cy="100"
+        rx="27" ry="34"
+        fill="#CA937B"
+      />
 
-        <g className="ea-art-person">
+      <path
+        d="M162 104Q143 76 172 62Q213 45 221 82Q190 72 167 99"
+        fill="#493848"
+      />
 
-          <path
-            d="M247 263 Q250 199 274 183
-               Q310 157 347 181
-               Q377 201 386 263 Z"
-            fill="#DED0CF"
-          />
+      {/* Pessoa direita */}
 
-          <path
-            d="M295 156 L292 180
-               Q308 198 325 180
-               L325 153 Z"
-            fill="#986553"
-          />
+      <path
+        d="M347 215Q375 245 330 254L287 267L303 302H262L247 254Q250 231 285 219Z"
+        fill="#879D90"
+      />
 
-          <ellipse
-            cx="308" cy="120"
-            rx="36" ry="44"
-            fill="#B9816A"
-          />
+      <path
+        d="M303 302H262L250 313H315Q321 307 303 302Z"
+        fill="#394C46"
+      />
 
-          <path
-            d="M273 111
-               Q256 87 279 67
-               Q303 49 333 68
-               Q353 83 346 117
-               Q325 99 311 89
-               Q293 110 273 111 Z"
-            fill="#403637"
-          />
+      <path
+        d="M310 142Q266 146 275 225H353Q379 161 333 145Z"
+        fill="#D3A064"
+      />
 
-          <ellipse
-            cx="341" cy="126"
-            rx="7" ry="10"
-            fill="#B9816A"
-          />
+      <path
+        d="M343 170Q317 215 279 204L247 187"
+        stroke="#A9765D"
+        strokeWidth="17"
+        strokeLinecap="round"
+      />
 
-          <circle
-            cx="287" cy="123"
-            r="2.5"
-            fill="#443433"
-          />
+      <path
+        d="M306 124V148H328V123"
+        fill="#AB795F"
+      />
 
-          <path
-            d="M284 140 Q292 145 300 141"
-            stroke="#78493F"
-            strokeWidth="2"
-            strokeLinecap="round"
-            fill="none"
-          />
+      <ellipse
+        cx="316" cy="99"
+        rx="27" ry="34"
+        fill="#B9856B"
+      />
 
-          <path
-            d="M281 208
-               Q266 222 243 216
-               L227 209"
-            stroke="#B9816A"
-            strokeWidth="18"
-            strokeLinecap="round"
-            fill="none"
-          />
+      <path
+        d="M290 104Q276 67 306 60Q349 47 346 101L331 81Q309 88 293 104"
+        fill="#3B3C38"
+      />
 
-          <path
-            d="M351 211 L359 263"
-            stroke="#B9A2A4"
-            strokeWidth="2"
-          />
+      <circle
+        cx="247" cy="187"
+        r="9" fill="#C58A72"
+      />
 
-        </g>
+      {/* Conversa */}
 
-        <g className="ea-art-dialog">
+      <path
+        d="M220 24Q220 7 238 7H276Q293 7 293 24V40Q293 56 276 56H256L241 68V56H238Q220 56 220 40Z"
+        fill="#FFFDFB"
+        stroke="#D8B7B2"
+      />
 
-          <rect
-            x="176" y="23"
-            width="96" height="55"
-            rx="20"
-            fill="#FFFFFF"
-            stroke="#E5D0D4"
-          />
+      <path
+        d="M246 29Q246 21 255 27Q264 21 264 29Q264 36 255 42Q246 36 246 29Z"
+        fill="#B77785"
+      />
 
-          <path
-            d="M213 76 L224 89 L233 76"
-            fill="#FFFFFF"
-            stroke="#E5D0D4"
-          />
+      <path
+        d="M79 91L90 80M98 105H109M397 77L408 65M405 92H421"
+        stroke="#BD9589"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
 
-          <path
-            d="M224 61
-               C190 43 217 32 224 46
-               C233 32 257 44 224 61 Z"
-            fill="#AA3948"
-          />
-
-        </g>
-
-        <g className="ea-art-dialog">
-
-          <rect
-            x="28" y="82"
-            width="55" height="38"
-            rx="12"
-            fill="#FFFFFF"
-            stroke="#E5D0D4"
-          />
-
-          {[44,56,68].map(x=>(
-            <circle
-              key={x}
-              cx={x}
-              cy="101"
-              r="2.6"
-              fill="#BA7C86"
-            />
-          ))}
-
-        </g>
-
-        <g className="ea-art-dialog">
-
-          <rect
-            x="359" y="54"
-            width="49" height="49"
-            rx="15"
-            fill="#FFFFFF"
-            stroke="#E5D0D4"
-          />
-
-          <path
-            d="M383 64 L396 70
-               V81 Q390 92 383 95
-               Q370 90 370 81 V70 Z"
-            fill="#F3DDE1"
-          />
-
-          <path
-            d="M377 80 L382 85 L390 76"
-            stroke="#A73543"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-
-        </g>
-
-        <g
-          stroke="#B77E87"
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity=".65"
-        >
-          <path d="M53 48 V62 M46 55 H60"/>
-          <path d="M397 149 V161 M391 155 H403"/>
-          <path d="M87 149 V157 M83 153 H91"/>
-        </g>
-
-      </svg>
-    </div>
-  );
-}
-function Notice({urgent=false,children}) {
-  return (
-    <div className={
-      "ea-notice "+(urgent?"ea-urgent":"")
-    }>
-      {urgent
-        ? <AlertTriangle size={20}/>
-        : <ShieldCheck size={20}/>
-      }
-      <div>{children}</div>
-    </div>
+    </svg>
   );
 }
 
-function Choice({
-  label,
-  selected,
-  disabled=false,
-  onClick
-}) {
+function PhoneIllustration(){
 
   return (
-    <button
-      type="button"
-      className={
-        "ea-choice "+(selected?"selected":"")
-      }
-      aria-pressed={selected}
-      disabled={disabled}
-      onClick={onClick}
+
+    <svg
+      viewBox="0 0 160 170"
+      className="ea-phone-art"
+      aria-hidden="true"
     >
-      <span className="ea-choice-indicator">
-        {selected && <span/>}
-      </span>
 
-      <span>{label}</span>
+      <ellipse
+        cx="80" cy="86" rx="72" ry="72"
+        fill="#F1DED6"
+      />
 
-      {disabled && (
-        <small>Indisponível</small>
-      )}
-    </button>
+      <g transform="rotate(-9 80 80)">
+
+        <rect
+          x="42" y="15" width="77" height="140"
+          rx="14" fill="#65505A"
+        />
+
+        <rect
+          x="48" y="23" width="65" height="120"
+          rx="9" fill="#FFFDFC"
+        />
+
+        <rect
+          x="68" y="29" width="25" height="3"
+          rx="2" fill="#D9C2BC"
+        />
+
+        <path
+          d="M64 74Q64 59 80 69Q96 59 96 74Q96 87 80 99Q64 87 64 74Z"
+          fill="#B77785"
+        />
+
+        <rect
+          x="66" y="116" width="29" height="4"
+          rx="2" fill="#E4D1CB"
+        />
+
+      </g>
+
+      <path
+        d="M119 58L136 44M128 77H148M124 95L138 103"
+        stroke="#BD8A91"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+
+    </svg>
   );
 }
 
-function MobileAccess({url}) {
+function MobileDialog({dialog,ready}){
 
-  const [qr,setQr]=useState("");
-  const [status,setStatus]=useState("");
-  const [open,setOpen]=useState(true);
+  const [copied,setCopied]=useState(false);
 
-  useEffect(()=>{
+  async function copy(){
 
-    let current=true;
-
-    setQr("");
-
-    if (!url) return;
-
-    QRCode.toDataURL(url,{
-      width:720,
-      margin:4,
-      errorCorrectionLevel:"M",
-      color:{
-        dark:"#171717",
-        light:"#ffffff"
-      }
-    }).then(data=>{
-
-      if(current) setQr(data);
-
-    }).catch(()=>{
-
-      if(current) {
-        setStatus("Não foi possível gerar o QR Code.");
-      }
-    });
-
-    return ()=>{
-      current=false;
-    };
-
-  },[url]);
-
-  async function copy() {
-
-    try {
-
-      await navigator.clipboard.writeText(url);
-
-      setStatus("Link copiado.");
-
-    } catch {
-
-      setStatus(
-        "Selecione o endereço abaixo para copiar."
-      );
+    try{
+      await navigator.clipboard.writeText(mobileAddress);
+      setCopied(true);
+    }catch{
+      const field=document.createElement("textarea");
+      field.value=mobileAddress;
+      dialog.current.appendChild(field);
+      field.select();
+      const ok=document.execCommand("copy");
+      field.remove();
+      setCopied(ok);
     }
   }
 
   return (
-    <section className="ea-mobile" id="ea-mobile-access">
+
+    <dialog
+      ref={dialog}
+      className="ea-mobile-dialog"
+      aria-labelledby="ea-mobile-title"
+      onClose={()=>setCopied(false)}
+    >
 
       <button
         type="button"
-        className="ea-mobile-toggle"
-        aria-expanded={open}
-        onClick={()=>setOpen(!open)}
+        className="ea-dialog-close"
+        onClick={()=>dialog.current.close()}
+        aria-label="Fechar"
       >
-        <Smartphone size={23}/>
-
-        <span>
-          <strong>Prefere usar seu celular?</strong>
-          <small>
-            Conecte seu celular à rede interna da Qualibra.
-          </small>
-        </span>
-
-        {open
-          ? <X size={19}/>
-          : <ArrowRight size={19}/>
-        }
+        <X size={20}/>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="ea-mobile-body"
-            initial={{opacity:0,height:0}}
-            animate={{opacity:1,height:"auto"}}
-            exit={{opacity:0,height:0}}
-          >
+      <PhoneIllustration/>
 
-            {!url ? (
+      <h2 id="ea-mobile-title">
+        Prefere usar o celular?
+      </h2>
 
-              <p>
-                O endereço externo do canal ainda
-                não foi configurado pelo responsável.
-                O QR Code será disponibilizado após
-                essa configuração.
-              </p>
+      <p>
+        Você também pode acessar este espaço
+        pelo seu dispositivo pessoal.
+      </p>
 
-            ) : (
+      <div className="ea-qr">
 
-              <>
-                {qr && (
-                  <img
-                    className="ea-qr"
-                    src={qr}
-                    alt="QR Code para acesso ao Estamos Aqui"
-                  />
-                )}
+        <img
+          src={qrImage}
+          alt="QR Code do canal Estamos Aqui"
+          width="192"
+          height="192"
+        />
 
-                <p>
-                  Abra a câmera do celular,
-                  aponte para o código e toque
-                  no endereço exibido.
-                </p>
+      </div>
 
-                <code className="ea-url">{url}</code>
+      {!ready&&(
+        <p className="ea-mobile-status">
+          O acesso pelo celular ainda não foi liberado na rede.
+        </p>
+      )}
 
-                <div className="ea-mobile-actions">
+      {ready&&(
+        <p className="ea-mobile-status">
+          Escaneie o código conectado à rede da Qualibra.
+        </p>
+      )}
 
-                  <button
-                    type="button"
-                    onClick={copy}
-                  >
-                    <Copy size={16}/>
-                    Copiar link
-                  </button>
+      <button
+        className="ea-link-button"
+        type="button"
+        onClick={copy}
+      >
+        {copied?<Check size={15}/>:<Copy size={15}/>}
+        {copied?"Link copiado":"Copiar endereço"}
+      </button>
 
-                  {qr && (
-                    <a
-                      href={qr}
-                      download="Estamos-Aqui-QR.png"
-                    >
-                      <Download size={16}/>
-                      Baixar QR
-                    </a>
-                  )}
+      <button
+        type="button"
+        autoFocus
+        className="ea-primary"
+        onClick={()=>dialog.current.close()}
+      >
+        Continuar neste dispositivo
+        <ArrowRight size={17}/>
+      </button>
 
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink size={16}/>
-                    Abrir canal
-                  </a>
-
-                </div>
-              </>
-            )}
-
-            <p role="status">{status}</p>
-
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-    </section>
+    </dialog>
   );
 }
 
-function Experience() {
+export function EstamosAquiPage(){
+
+  const reduced=useReducedMotion();
+  const dialog=useRef(null);
+  const sending=useRef(false);
+
+  const [step,setStep]=useState(0);
+  const [type,setType]=useState("");
+  const [subjects,setSubjects]=useState([]);
+  const [message,setMessage]=useState("");
+  const [details,setDetails]=useState({});
+  const [risk,setRisk]=useState("");
+  const [involved,setInvolved]=useState([]);
+  const [target,setTarget]=useState("");
 
   const [config,setConfig]=useState(null);
   const [configError,setConfigError]=useState(false);
+  const [retry,setRetry]=useState(0);
 
-  const [step,setStep]=useState(0);
-  const [report,setReport]=useState(fresh(null));
-
-  const [sending,setSending]=useState(false);
-  const [attempted,setAttempted]=useState(false);
-  const [finished,setFinished]=useState(false);
+  const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [uncertain,setUncertain]=useState(false);
 
-  const request=useRef(null);
-  const busy=useRef(false);
-  const heading=useRef(null);
-
-  const [choicesRef]=useAutoAnimate({
-    duration:200
-  });
-
-  const reduce=useReducedMotion();
-
-  async function loadConfig(signal) {
-
-    setConfigError(false);
-
-    try {
-
-      const response=await fetch(
-        API+"/config",
-        {
-          cache:"no-store",
-          credentials:"omit",
-          referrerPolicy:"no-referrer",
-          signal
-        }
-      );
-
-      if(!response.ok) throw new Error();
-
-      setConfig(await response.json());
-
-    } catch(error) {
-
-      if(error.name!=="AbortError") {
-        setConfigError(true);
-      }
-    }
-  }
+  const schema=eaSchema[type];
 
   useEffect(()=>{
 
-    const controller=new AbortController();
-
-    loadConfig(controller.signal);
-
-    return ()=>controller.abort();
+    if(
+      window.matchMedia(
+        "(min-width:800px) and (pointer:fine)"
+      ).matches &&
+      dialog.current &&
+      !dialog.current.open
+    ){
+      dialog.current.showModal();
+    }
 
   },[]);
 
   useEffect(()=>{
 
-    if(step>0 || finished) {
-      heading.current?.focus();
-    }
+    const controller=new AbortController();
 
-  },[step,finished]);
+    setConfigError(false);
+    setConfig(null);
 
-  function update(key,value) {
+    fetch(endpoint+"/config",{
+      signal:controller.signal,
+      cache:"no-store",
+      credentials:"omit"
+    })
+    .then(async response=>{
 
-    if(attempted) return;
+      if(!response.ok)throw new Error();
 
-    setReport(old=>({
-      ...old,
-      [key]:value
-    }));
+      const data=await response.json();
 
-    setError("");
-  }
-
-  function setField(key,value) {
-
-    if(attempted) return;
-
-    setReport(old=>({
-      ...old,
-      fields:{
-        ...old.fields,
-        [key]:value
+      if(
+        !data.enabled ||
+        !Array.isArray(data.recipients) ||
+        data.recipients.length!==2 ||
+        !data.recipients.some(item=>item.id==="rh") ||
+        !data.recipients.some(item=>item.id==="gerencia")
+      ){
+        throw new Error();
       }
-    }));
-  }
 
-  function toggleInvolved(value) {
+      return data;
+    })
+    .then(setConfig)
+    .catch(err=>{
+      if(err.name!=="AbortError"){
+        setConfigError(true);
+      }
+    });
 
-    if(attempted) return;
+    return ()=>controller.abort();
 
-    let next;
+  },[retry]);
 
-    if(["nenhum","prefiro"].includes(value)) {
+  const sectors=config?.recipients||[];
 
-      next=report.involved.includes(value)
-        ? []
-        : [value];
+  const resolved=target==="nao-sei"?"rh":target;
 
-    } else {
+  const eligible=sectors.filter(
+    item=>item.available&&!involved.includes(item.id)
+  );
 
-      next=report.involved.filter(
-        item=>!["nenhum","prefiro"].includes(item)
-      );
+  const valid=eligible.some(item=>item.id===resolved);
 
-      next=next.includes(value)
-        ? next.filter(item=>item!==value)
-        : [...next,value];
-    }
+  function go(next){
 
-    setReport(old=>({
-      ...old,
-      involved:next,
-      destination:""
-    }));
-  }
+    if(busy||uncertain)return;
 
-  function allowed(destination) {
-
-    if (eaPreview) {
-
-      const effective = destination==="incerto"
-        ? "rh"
-        : destination;
-
-      return ["rh","donos"].includes(effective) &&
-        !report.involved.includes(effective);
-    }
-
-    if(!config?.available[destination]) {
-      return false;
-    }
-
-    const effective=destination==="incerto"
-      ? "rh"
-      : destination;
-
-    return !report.involved.includes(effective);
-  }
-
-  function start(type) {
-
-    request.current=null;
-
-    setReport(fresh(type));
-    setStep(1);
     setError("");
-    setAttempted(false);
-    setFinished(false);
+    setStep(next);
   }
 
-  function reset() {
+  function toggleSubject(item){
 
-    if(busy.current) return;
-
-    request.current=null;
-
-    setReport(fresh(null));
-    setStep(0);
-    setError("");
-    setAttempted(false);
-    setFinished(false);
-  }
-
-  function toggleSubject(subject) {
-
-    update(
-      "subjects",
-      report.subjects.includes(subject)
-        ? report.subjects.filter(
-            item=>item!==subject
-          )
-        : [...report.subjects,subject]
+    setSubjects(previous=>
+      previous.includes(item)
+        ?previous.filter(value=>value!==item)
+        :[...previous,item]
     );
   }
 
-  const correctOrigin = Boolean(
-    config?.testMode
-      ? [
-          "http://localhost:8080",
-          "http://127.0.0.1:8080"
-        ].includes(window.location.origin)
-      : config?.url &&
-        window.location.origin ===
-          new URL(config.url).origin
-  );
+  function toggleConflict(id){
 
-  const ready=Boolean(
-    config?.enabled && correctOrigin
-  );
+    setInvolved(previous=>{
 
-  const eaPreview = !ready && Boolean(config) &&
-    ["localhost","127.0.0.1","[::1]"]
-      .includes(window.location.hostname);
+      if(previous.includes(id)){
+        return previous.filter(item=>item!==id);
+      }
 
+      if(["nenhum","prefiro"].includes(id)){
+        return [id];
+      }
 
-  const definitions=
-    config?.fields?.[report.type] || [];
+      return [
+        ...previous.filter(item=>
+          !["nenhum","prefiro"].includes(item)
+        ),
+        id
+      ];
+    });
 
-  const typeLabel=report.type==="denuncia"
-    ? "Fazer uma denúncia"
-    : "Pedir apoio";
+    if(resolved===id)setTarget("");
+  }
 
-  async function submit() {
+  function restart(){
 
-    if(
-      !ready ||
-      !allowed(report.destination) ||
-      busy.current
-    ) return;
+    setStep(0);
+    setType("");
+    setSubjects([]);
+    setMessage("");
+    setDetails({});
+    setRisk("");
+    setInvolved([]);
+    setTarget("");
+    setError("");
+    setUncertain(false);
+  }
 
-    if(!request.current) {
+  function chooseType(value){
 
-      request.current={
-        id:crypto.randomUUID(),
-        time:Date.now()
-      };
+    if(type!==value){
+
+      setSubjects([]);
+      setMessage("");
+      setDetails({});
+      setRisk("");
+      setInvolved([]);
+      setTarget("");
     }
 
+    setType(value);
+    go(1);
+  }
+
+  async function submit(){
+
     if(
-      Date.now()-request.current.time>600000
-    ) {
+      sending.current ||
+      uncertain ||
+      !valid ||
+      !subjects.length ||
+      !risk ||
+      !involved.length ||
+      !message.trim()
+    )return;
 
-      setError(
-        "O período de tentativa terminou. "+
-        "Não foi possível confirmar a entrega."
-      );
-
-      return;
-    }
-
-    busy.current=true;
-
-    setAttempted(true);
-    setSending(true);
+    sending.current=true;
+    setBusy(true);
     setError("");
 
-    try {
+    try{
 
-      const response=await fetch(
-        API+"/submit",
-        {
-          method:"POST",
+      const response=await fetch(endpoint+"/relatos",{
 
-          headers:{
-            "Content-Type":"application/json"
-          },
+        method:"POST",
+        cache:"no-store",
+        credentials:"omit",
+        referrerPolicy:"no-referrer",
 
-          credentials:"omit",
-          cache:"no-store",
-          referrerPolicy:"no-referrer",
+        headers:{
+          "Content-Type":"application/json"
+        },
 
-          body:JSON.stringify({
-            ...report,
-            requestId:request.current.id
-          }),
+        body:JSON.stringify({
+          tipo:type,
+          descricao:message.trim(),
+          assuntos:subjects,
+          risco:risk,
+          envolvidos:involved,
+          destinatario:target,
+          detalhes:details
+        }),
 
-          signal:AbortSignal.timeout(85000)
-        }
-      );
+        signal:AbortSignal.timeout(55000)
+      });
 
       const result=await response.json();
 
-      if(
-        response.ok &&
-        result.accepted===true
-      ) {
+      if(!response.ok||result.accepted!==true){
 
-        setReport(fresh(null));
-        request.current=null;
+        setError(
+          result.message||
+          "Não foi possível confirmar o envio."
+        );
 
-        setFinished(true);
-        setAttempted(false);
+        if(result.uncertain)setUncertain(true);
 
-      } else {
-
-        throw new Error(result.code);
+        return;
       }
 
-    } catch {
+      setMessage("");
+      setDetails({});
+      setSubjects([]);
+      setInvolved([]);
+      setTarget("");
+      setRisk("");
+      setStep(5);
+
+    }catch{
 
       setError(
-        "Não foi possível confirmar a entrega "+
-        "a todos os responsáveis selecionados. "+
-        "Uma entrega parcial ou posterior pode "+
-        "ter ocorrido. Você pode tentar confirmar "+
-        "novamente nesta mesma tela, sem criar "+
-        "uma nova solicitação."
+        "Não conseguimos confirmar o envio. Sua mensagem pode ter sido recebida."
       );
 
-    } finally {
+      setUncertain(true);
 
-      busy.current=false;
-      setSending(false);
+    }finally{
+
+      sending.current=false;
+      setBusy(false);
     }
   }
 
-  const anyDestination=config &&
-    Object.values(config.available).some(Boolean);
+  function navigation(next,disabled=false,label="Continuar"){
+
+    return (
+
+      <div className="ea-actions">
+
+        <button
+          className="ea-back"
+          disabled={busy||uncertain}
+          onClick={()=>go(step-1)}
+        >
+          <ArrowLeft size={16}/> Voltar
+        </button>
+
+        <button
+          className="ea-primary"
+          disabled={disabled}
+          onClick={()=>go(next)}
+        >
+          {label}<ArrowRight size={16}/>
+        </button>
+
+      </div>
+    );
+  }
 
   return (
+
     <div className="ea-root">
 
-      <header className="ea-intro">
+      <MobileDialog
+        dialog={dialog}
+        ready={Boolean(config?.mobileUrl)}
+      />
 
-  <div className="ea-intro-copy">
+      <div className="ea-editorial-top">
 
-    <div className="ea-kicker">
-      <span/>
-      CANAL DE DENÚNCIAS E APOIO
-    </div>
+        <span>ESTAMOS AQUI / QUALIBRA</span>
 
-    <h1>
-      Existe espaço
-      <span> para a sua voz.</span>
-    </h1>
+        <button
+          className="ea-link-button"
+          disabled={busy}
+          onClick={()=>dialog.current.showModal()}
+        >
+          <Smartphone size={17}/>
+          Acessar pelo celular
+        </button>
 
-    <p>
-      Compartilhe uma situação, procure orientação
-      ou peça apoio. Este é um espaço da Qualibra
-      dedicado ao respeito e à escuta.
-    </p>
+      </div>
 
-    <div className="ea-principles">
+      <div className="ea-layout">
 
-      <span>
-        <ShieldCheck size={17}/>
-        Sem identificação solicitada
-      </span>
+        <aside className="ea-story">
 
-      <span>
-        <Lock size={16}/>
-        Destino restrito aos responsáveis
-      </span>
+          <HumanIllustration/>
 
-    </div>
+          <motion.div
+            initial={reduced?false:{opacity:0,y:9}}
+            animate={{opacity:1,y:0}}
+          >
 
-    <span className="ea-audience">
-      Para funcionários, aprendizes e estagiários.
-    </span>
-
-  </div>
-
-  <WelcomeArt/>
-
-</header>
-
-<section className="ea-privacy-banner">
-
-  <div className="ea-privacy-icon">
-    <Smartphone size={29} strokeWidth={1.6}/>
-  </div>
-
-  <div className="ea-privacy-content">
-
-    <span className="ea-privacy-kicker">
-      RECOMENDAÇÃO DE PRIVACIDADE
-    </span>
-
-    <h2>Prefira utilizar seu celular pessoal.</h2>
-
-    <p>
-      Recomendamos fortemente que você acesse
-      este canal pelo seu próprio celular,
-      conectado à rede autorizada da Qualibra.
-      Computadores corporativos e a rede podem
-      manter registros técnicos de acesso.
-    </p>
-
-    <small>
-      O uso de um dispositivo pessoal não garante
-      anonimato absoluto. Você também pode
-      continuar neste dispositivo.
-    </small>
-
-  </div>
-
-  <a
-    className="ea-privacy-action"
-    href="#ea-mobile-access"
-  >
-    <Smartphone size={17}/>
-    Acessar QR Code
-    <ArrowRight size={16}/>
-  </a>
-
-</section>
-
-      
-
-<div className="ea-layout">
-
-        <aside className="ea-side">
-
-          <MobileAccess url={config?.url?.startsWith("https://") ? config.url : "http://portalqualibra.local/estamos-aqui"}/>
-
-          <Notice>
-            <strong>Preserve sua privacidade.</strong>
-            <p>
-              Não informe seu nome, e-mail,
-              CPF ou outros dados pessoais
-              desnecessários.
-            </p>
-          </Notice>
-
-          <Notice>
-            <strong>Sobre o funcionamento</strong>
+            <h1>
+              Todo mundo precisa
+              <em> ser ouvido.</em>
+            </h1>
 
             <p>
-              Não solicitamos identificação.
-              O relato não é gravado pelo
-              formulário no navegador nem
-              em banco local.
+              Aqui você tem espaço para falar sobre
+              o que importa, do seu jeito.
             </p>
 
-            <p>
-              Dispositivos, redes corporativas
-              e serviços de entrega podem manter
-              registros técnicos.
-            </p>
-          </Notice>
+          </motion.div>
 
-          <Notice urgent>
-            <strong>Não é um canal de emergência.</strong>
+          <div className="ea-small-note">
 
-            <p>
-              Em caso de perigo imediato, procure
-              um local seguro e os serviços de
-              emergência adequados:
-              190 (Polícia) ou 192 (SAMU).
-            </p>
-          </Notice>
+            <ShieldCheck size={19}/>
+            Você não precisa se identificar.
+
+          </div>
 
         </aside>
 
-        <main className="ea-form-panel">
-    <div role="note" style={{
-      marginBottom:20,
-      padding:"15px 17px",
-      background:"#faf7f8",
-      border:"1px solid #e8dce0",
-      borderRadius:12,
-      fontSize:12,
-      lineHeight:1.65,
-      color:"#62545c"
-    }}>
-      <strong>Privacidade do canal</strong>
-      <p style={{marginTop:5}}>
-        Não solicitamos nome, e-mail ou login.
-        As respostas são transmitidas pelo FormSubmit,
-        serviço externo que armazena formulários por
-        até 30 dias. Evite informações pessoais
-        desnecessárias. O envio não garante
-        anonimato absoluto.
-      </p>
-      {["localhost","127.0.0.1"].includes(
-        window.location.hostname
-      ) && (
-        <p style={{marginTop:7,fontWeight:650}}>
-          Ambiente de desenvolvimento:
-          utilize somente informações fictícias.
-        </p>
-      )}
-    </div>
-  
+        <section className="ea-flow">
 
-          {config?.testMode && correctOrigin && (
-            <div
-              className="ea-smtp-test-notice"
-              style={{marginBottom:20}}
-            >
-              <Notice urgent>
-                <strong>Ambiente de desenvolvimento</strong>
-                <p>
-                  O formulário está liberado para testes.
-                  Utilize somente informações fictícias.
-                  Ao confirmar o envio, os responsáveis
-                  selecionados receberão um e-mail técnico,
-                  sem o conteúdo digitado.
-                </p>
-              </Notice>
-            </div>
-          )}
+          {step<5&&(
 
-          {eaPreview && (
-            <div style={{marginBottom:20}}>
-              <Notice urgent>
-                <strong>Ambiente de demonstração técnica</strong>
-                <p>
-                  Todas as etapas podem ser conferidas.
-                  Utilize exclusivamente informações fictícias.
-                  O envio real permanece bloqueado até a
-                  ativação segura do canal.
-                </p>
-              </Notice>
-            </div>
-          )}
-
-          {!finished && step>0 && (
             <div className="ea-progress">
 
-              {["Triagem","Relato","Revisão"]
-                .map((label,index)=>(
-                  <div
-                    key={label}
-                    className={
-                      step>=index+1
-                        ? "active"
-                        : ""
-                    }
-                  >
-                    <span>{index+1}</span>
-                    {label}
-                  </div>
-                ))
-              }
+              <span>PASSO {step+1} DE 5</span>
+
+              <div className="ea-progress-line">
+                <motion.i
+                  initial={false}
+                  animate={{width:(step+1)*20+"%"}}
+                />
+              </div>
 
             </div>
           )}
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
 
             <motion.div
-              key={finished?"finished":step}
-              className="ea-step"
-              initial={
-                reduce
-                  ? false
-                  : {opacity:0,y:9}
-              }
+              key={step}
+              initial={reduced?false:{opacity:0,y:8}}
               animate={{opacity:1,y:0}}
-              exit={{opacity:0,y:-6}}
-              transition={{duration:reduce?0:.24}}
+              exit={reduceExit(reduced)}
+              transition={{duration:.2}}
             >
 
-              {finished ? (
-
-                <div className="ea-success">
-    <h2>Solicitação encaminhada</h2>
-    <p>
-      O serviço de envio aceitou sua solicitação.
-      Isso não confirma o recebimento ou a leitura
-      pelo destinatário.
-    </p>
-    <CheckCircle2 size={52}/>
-<button
-                    className="ea-primary"
-                    onClick={reset}
-                  >
-                    Encerrar
-                  </button>
-  </div>
-
-              ) : step===0 ? (
-
-  <>
-
-    <div className="ea-section-kicker">
-      INICIAR ATENDIMENTO
-    </div>
-
-    <h2>Como podemos ajudar?</h2>
-
-    <p className="ea-muted">
-      Escolha a opção que melhor representa
-      o que você está vivendo.
-    </p>
-
-    {!config && !configError && (
-      <div className="ea-system-status" role="status">
-        <Loader2 size={17}/>
-        Verificando disponibilidade do canal...
-      </div>
-    )}
-
-    {configError && (
-      <Notice urgent>
-
-        Não foi possível conectar ao servidor.
-        Verifique sua conexão com a rede interna.
-
-        <button
-          type="button"
-          onClick={()=>loadConfig()}
-        >
-          Tentar novamente
-        </button>
-
-      </Notice>
-    )}
-
-    {config && !eaPreview &&
-      (!ready || !anyDestination) && (
-
-      <Notice urgent>
-        <strong>Envio temporariamente indisponível.</strong>
-        <p>
-          O canal ainda precisa ser habilitado
-          pelo responsável técnico.
-          Nenhum relato será enviado nesta condição.
-        </p>
-      </Notice>
-    )}
-
-    <div className="ea-entry-grid">
-
-      <motion.button
-        type="button"
-        className="ea-entry ea-entry-report"
-        disabled={
-          !eaPreview &&
-          (!ready || !anyDestination)
-        }
-        whileHover={reduce ? {} : {y:-3}}
-        whileTap={reduce ? {} : {scale:.985}}
-        onClick={()=>start("denuncia")}
-      >
-
-        <span className="ea-entry-top">
-
-          <span className="ea-entry-icon">
-            <FileWarning
-              size={27}
-              strokeWidth={1.6}
-            />
-          </span>
-
-          <span className="ea-entry-index">01</span>
-
-        </span>
-
-        <strong>Fazer uma denúncia</strong>
-
-        <small>
-          Relate situações de assédio,
-          discriminação, violência, irregularidades
-          ou outras condutas que precisam ser analisadas.
-        </small>
-
-        <span className="ea-entry-link">
-          Iniciar denúncia
-          <ArrowRight size={17}/>
-        </span>
-
-      </motion.button>
-
-      <motion.button
-        type="button"
-        className="ea-entry ea-entry-support"
-        disabled={
-          !eaPreview &&
-          (!ready || !anyDestination)
-        }
-        whileHover={reduce ? {} : {y:-3}}
-        whileTap={reduce ? {} : {scale:.985}}
-        onClick={()=>start("apoio")}
-      >
-
-        <span className="ea-entry-top">
-
-          <span className="ea-entry-icon">
-            <HeartHandshake
-              size={29}
-              strokeWidth={1.6}
-            />
-          </span>
-
-          <span className="ea-entry-index">02</span>
-
-        </span>
-
-        <strong>Pedir apoio</strong>
-
-        <small>
-          Compartilhe dificuldades na rotina,
-          conflitos, preocupações com o bem-estar
-          ou situações em que precisa de orientação.
-        </small>
-
-        <span className="ea-entry-link">
-          Solicitar apoio
-          <ArrowRight size={17}/>
-        </span>
-
-      </motion.button>
-
-    </div>
-
-    <div className="ea-entry-notes">
-
-      <div>
-        <ShieldCheck size={19}/>
-        <span>
-          <strong>Sem login</strong>
-          Não é necessário criar uma conta.
-        </span>
-      </div>
-
-      <div>
-        <MessageCircle size={19}/>
-        <span>
-          <strong>Com suas próprias palavras</strong>
-          Não inclua dados pessoais desnecessários.
-        </span>
-      </div>
-
-    </div>
-
-    <div className="ea-entry-bottom">
-      Não são permitidos anexos. Nesta etapa,
-      não há protocolo ou resposta individual.
-    </div>
-
-  </>
-) : step===1 ? (
+              {step===0&&(
 
                 <>
-                  <h2
-                    ref={heading}
-                    tabIndex={-1}
-                  >
-                    Antes de continuar
-                  </h2>
 
-                  <fieldset>
-                    <legend>Há risco imediato?</legend>
+                  <h2>Como podemos ajudar?</h2>
 
-                    {config.risks.map(risk=>(
-                      <Choice
-                        key={risk}
-                        label={risk}
-                        selected={report.risk===risk}
-                        onClick={()=>update("risk",risk)}
-                      />
-                    ))}
-                  </fieldset>
+                  <p>Escolha por onde deseja começar.</p>
 
-                  {report.risk && report.risk!=="Não" && (
-                    <Notice urgent>
-                      Procure ajuda imediata se houver
-                      risco à sua integridade ou de
-                      outras pessoas. Este canal não
-                      possui atendimento em tempo real.
-                      Seu relato será sinalizado ao
-                      destinatário.
-                    </Notice>
-                  )}
+                  <div className="ea-subjects">
 
-                  <fieldset>
+                    {["relato","apoio"].map(id=>{
 
-                    <legend>
-                      A situação envolve algum destes responsáveis?
-                    </legend>
+                      const item=eaSchema[id];
 
-                    <p className="ea-muted">
-                      Você pode selecionar mais de um.
-                    </p>
+                      const Icon=id==="relato"
+                        ?MessageCircle
+                        :HeartHandshake;
 
-                    {Object.entries(
-                      config.involvedLabels
-                    ).map(([key,label])=>(
-                      <Choice
-                        key={key}
-                        label={label}
-                        selected={
-                          report.involved.includes(key)
-                        }
-                        onClick={()=>toggleInvolved(key)}
-                      />
-                    ))}
+                      return (
 
-                  </fieldset>
+                        <button
+                          key={id}
+                          className="ea-subject"
+                          onClick={()=>chooseType(id)}
+                        >
 
-                  <fieldset ref={choicesRef}>
+                          <Icon size={30} strokeWidth={1.5}/>
 
-                    <legend>
-                      Para quem deseja enviar?
-                    </legend>
+                          <div>
+                            <strong>{item.title}</strong>
+                            <p>{item.description}</p>
+                          </div>
 
-                    {Object.entries(
-                      config.destinationLabels
-                    ).map(([key,label])=>(
-                      <Choice
-                        key={key}
-                        label={label}
-                        selected={
-                          report.destination===key
-                        }
-                        disabled={!allowed(key)}
-                        onClick={()=>update(
-                          "destination",key
-                        )}
-                      />
-                    ))}
+                          <ArrowUpRight size={18}/>
 
-                  </fieldset>
+                        </button>
+                      );
 
-                  {!Object.keys(
-                    config.available
-                  ).some(allowed) && (
-                    <Notice urgent>
-                      Nenhum destinatário elegível
-                      está disponível neste momento.
-                      O relato não será redirecionado
-                      a outra pessoa. A empresa ainda
-                      precisa definir o procedimento
-                      alternativo para essa situação.
-                    </Notice>
-                  )}
-
-                  <div className="ea-actions">
-
-                    <button
-                      className="ea-secondary"
-                      onClick={reset}
-                    >
-                      <ArrowLeft size={17}/>
-                      Voltar
-                    </button>
-
-                    <button
-                      className="ea-primary"
-                      disabled={
-                        !report.risk ||
-                        !report.involved.length ||
-                        !report.destination ||
-                        !allowed(report.destination)
-                      }
-                      onClick={()=>setStep(2)}
-                    >
-                      Continuar
-                      <ArrowRight size={17}/>
-                    </button>
+                    })}
 
                   </div>
-                </>
 
-              ) : step===2 ? (
+                  <p className="ea-discreet">
+                    Este canal não possui atendimento imediato.
+                  </p>
+
+                </>
+              )}
+
+              {step===1&&schema&&(
 
                 <>
-                  <h2
-                    ref={heading}
-                    tabIndex={-1}
-                  >
-                    {typeLabel}
-                  </h2>
 
-                  <fieldset>
+                  <h2>{schema.title}</h2>
 
-                    <legend>Assuntos</legend>
+                  <p>Selecione um ou mais assuntos.</p>
 
-                    <p className="ea-muted">
-                      Selecione quantos desejar.
-                    </p>
+                  <div className="ea-question-list">
 
-                    {config.subjects[report.type]
-                      .map(subject=>(
-                        <Choice
-                          key={subject}
-                          label={subject}
-                          selected={
-                            report.subjects.includes(subject)
-                          }
-                          onClick={()=>toggleSubject(subject)}
+                    {schema.subjects.map(item=>(
+
+                      <label key={item}>
+
+                        <input
+                          type="checkbox"
+                          checked={subjects.includes(item)}
+                          onChange={()=>toggleSubject(item)}
                         />
-                      ))
-                    }
 
-                  </fieldset>
+                        <span>{item}</span>
 
-                  <label className="ea-field">
+                      </label>
 
-                    <strong>
-                      {report.type==="denuncia"
-                        ? "Descreva o que aconteceu."
-                        : "Explique em que precisa de apoio."
-                      }
-                      {" *"}
-                    </strong>
+                    ))}
 
-                    <textarea
-                      rows={7}
-                      maxLength={12000}
-                      autoComplete="off"
-                      spellCheck={false}
-                      autoCorrect="off"
-                      value={report.description}
-                      onChange={event=>update(
-                        "description",
-                        event.target.value
-                      )}
-                      placeholder="Escreva com suas próprias palavras, sem se identificar."
-                    />
+                  </div>
 
-                    <small>
-                      Campo obrigatório. Não inclua nomes
-                      completos ou dados pessoais
-                      desnecessários.
-                    </small>
+                  <h3 className="ea-question-heading">
+                    {schema.prompt}
+                  </h3>
 
-                  </label>
+                  <textarea
+                    aria-label={schema.prompt}
+                    placeholder="Escreva com suas palavras..."
+                    value={message}
+                    maxLength={8000}
+                    rows={8}
+                    onChange={e=>setMessage(e.target.value)}
+                  />
 
-                  <div className="ea-optional">
+                  <div className="ea-character-count">
+                    {message.length}/8000
+                  </div>
 
-                    <h3>Informações complementares</h3>
+                  <p className="ea-discreet">
+                    Evite informar seu nome ou dados pessoais
+                    desnecessários.
+                  </p>
 
-                    <p className="ea-muted">
-                      Todos os campos abaixo são opcionais.
-                    </p>
+                  {navigation(
+                    2,
+                    !subjects.length||!message.trim()
+                  )}
 
-                    {definitions.map(field=>(
-                      <label
-                        className="ea-field"
-                        key={field.key}
-                      >
+                </>
+              )}
 
-                        <strong>{field.label}</strong>
+              {step===2&&schema&&(
 
-                        {field.options ? (
+                <>
+
+                  <h2>Quer contar um pouco mais?</h2>
+
+                  <p>
+                    As perguntas abaixo são opcionais.
+                  </p>
+
+                  <div className="ea-extra-fields">
+
+                    {schema.fields.map(([key,label,options])=>(
+
+                      <label key={key}>
+
+                        <span>{label}</span>
+
+                        {options?(
 
                           <select
-                            value={
-                              report.fields[field.key] || ""
-                            }
-                            onChange={event=>setField(
-                              field.key,
-                              event.target.value
-                            )}
+                            value={details[key]||""}
+                            onChange={e=>setDetails(previous=>({
+                              ...previous,
+                              [key]:e.target.value
+                            }))}
                           >
+
                             <option value="">
                               Não responder
                             </option>
 
-                            {field.options.map(option=>(
-                              <option key={option}>
-                                {option}
-                              </option>
+                            {options.map(value=>(
+                              <option key={value}>{value}</option>
                             ))}
 
                           </select>
 
-                        ) : (
+                        ):(
 
-                          <textarea
-                            rows={2}
-                            maxLength={2000}
-                            autoComplete="off"
-                            spellCheck={false}
-                            autoCorrect="off"
-                            value={
-                              report.fields[field.key] || ""
-                            }
-                            onChange={event=>setField(
-                              field.key,
-                              event.target.value
-                            )}
+                          <input
+                            type="text"
+                            maxLength={1000}
+                            value={details[key]||""}
+                            placeholder="Opcional"
+                            onChange={e=>setDetails(previous=>({
+                              ...previous,
+                              [key]:e.target.value
+                            }))}
                           />
 
                         )}
 
                       </label>
+
                     ))}
 
                   </div>
 
-                  <div className="ea-actions">
-
-                    <button
-                      className="ea-secondary"
-                      onClick={()=>setStep(1)}
-                    >
-                      <ArrowLeft size={17}/>
-                      Voltar
-                    </button>
-
-                    <button
-                      className="ea-primary"
-                      disabled={!report.description.trim()}
-                      onClick={()=>setStep(3)}
-                    >
-                      Revisar relato
-                      <ArrowRight size={17}/>
-                    </button>
-
-                  </div>
-                </>
-
-              ) : (
-
-                <>
-                  <h2
-                    ref={heading}
-                    tabIndex={-1}
-                  >
-                    Revise antes de enviar
-                  </h2>
-
-                  <p className="ea-muted">
-                    Confira as informações e o
-                    destinatário escolhido.
-                  </p>
-
-                  <div className="ea-review">
-
-                    <dl>
-
-                      <dt>Tipo de atendimento</dt>
-                      <dd>{typeLabel}</dd>
-
-                      <dt>Destinatário</dt>
-                      <dd>
-                        {config.destinationLabels[
-                          report.destination
-                        ]}
-                      </dd>
-
-                      <dt>Risco imediato</dt>
-                      <dd>{report.risk}</dd>
-
-                      <dt>Possíveis envolvidos</dt>
-                      <dd>
-                        {report.involved.map(
-                          key=>config.involvedLabels[key]
-                        ).join(", ")}
-                      </dd>
-
-                      <dt>Assuntos</dt>
-                      <dd>
-                        {report.subjects.join("; ") ||
-                          "Não informados"}
-                      </dd>
-
-                      <dt>Relato</dt>
-                      <dd>{report.description}</dd>
-
-                      {definitions.map(field=>(
-                        <React.Fragment key={field.key}>
-                          <dt>{field.label}</dt>
-                          <dd>
-                            {report.fields[field.key] ||
-                              "Não informado"}
-                          </dd>
-                        </React.Fragment>
-                      ))}
-
-                    </dl>
-
-                  </div>
-
-                  <Notice>
-                    O canal não oferece resposta
-                    individual, protocolo, complementação
-                    ou acompanhamento nesta etapa.
-                  </Notice>
-
-                  {!ready && (
-                    <Notice urgent>
-                      O envio real permanece desativado
-                      neste endereço.
-                    </Notice>
-                  )}
-
-                  {error && (
-                    <div role="alert">
-                      <Notice urgent>{error}</Notice>
-                    </div>
-                  )}
-
-                  {sending && (
-                    <p role="status" className="ea-sending">
-                      <Loader2 size={19}/>
-                      Aguardando confirmação do
-                      serviço de entrega...
+                  {type==="relato"&&(
+                    <p className="ea-discreet">
+                      Não informe nomes de testemunhas
+                      nem nomes completos de envolvidos.
                     </p>
                   )}
 
-                  <div className="ea-actions">
+                  {navigation(3)}
 
-                    <button
-                      className="ea-secondary"
-                      disabled={sending}
-                      onClick={()=>
-                        attempted ? reset() : setStep(2)
-                      }
-                    >
-                      {attempted
-                        ? "Encerrar"
-                        : "Editar respostas"
-                      }
-                    </button>
-
-                    <button
-                      className="ea-primary"
-                      disabled={
-                        sending ||
-                        !ready ||
-                        !allowed(report.destination)
-                      }
-                      onClick={submit}
-                    >
-                      {sending
-                        ? "Aguardando entrega"
-                        : attempted
-                          ? "Tentar novamente"
-                          : "Confirmar e enviar"
-                      }
-
-                      {!sending && <ArrowRight size={17}/>}
-
-                    </button>
-
-                  </div>
-
-                  {attempted && !sending && (
-                    <p className="ea-muted">
-                      Ao encerrar, as respostas serão
-                      descartadas desta interface.
-                      Uma entrega ainda não confirmada
-                      pode ter ocorrido.
-                    </p>
-                  )}
                 </>
               )}
 
+              {step===3&&(
+
+                <>
+
+                  <h2>Vamos encaminhar com cuidado.</h2>
+
+                  <fieldset className="ea-conflict">
+
+                    <legend>Há risco imediato?</legend>
+
+                    {riskOptions.map(value=>(
+
+                      <label key={value}>
+
+                        <input
+                          type="radio"
+                          name="risco"
+                          checked={risk===value}
+                          onChange={()=>setRisk(value)}
+                        />
+
+                        {value}
+
+                      </label>
+
+                    ))}
+
+                  </fieldset>
+
+                  {risk&&risk!=="Não"&&(
+
+                    <div className="ea-risk-note" role="alert">
+
+                      <strong>Priorize sua segurança.</strong>
+
+                      <p>
+                        Procure ajuda imediata ou os serviços
+                        de emergência adequados à situação.
+                        Este canal não possui atendimento imediato.
+                      </p>
+
+                    </div>
+
+                  )}
+
+                  <fieldset className="ea-conflict">
+
+                    <legend>
+                      A situação envolve algum destes setores?
+                    </legend>
+
+                    {Object.entries(conflictOptions)
+                      .map(([id,label])=>(
+
+                        <label key={id}>
+
+                          <input
+                            type="checkbox"
+                            checked={involved.includes(id)}
+                            onChange={()=>toggleConflict(id)}
+                          />
+
+                          {label}
+
+                        </label>
+
+                      ))}
+
+                  </fieldset>
+
+                  <h3 className="ea-question-heading">
+                    Quem deve receber sua mensagem?
+                  </h3>
+
+                  {configError&&(
+
+                    <div role="alert" className="ea-error">
+
+                      Canal temporariamente indisponível.
+
+                      <button
+                        className="ea-link-button"
+                        onClick={()=>setRetry(v=>v+1)}
+                      >
+                        Tentar novamente
+                      </button>
+
+                    </div>
+
+                  )}
+
+                  {!config&&!configError&&(
+                    <p role="status">Carregando...</p>
+                  )}
+
+                  {config&&(
+
+                    <div className="ea-sectors">
+
+                      {sectors.map(item=>{
+
+                        const blocked=
+                          !item.available||
+                          involved.includes(item.id);
+
+                        return (
+
+                          <label
+                            key={item.id}
+                            className={blocked?"unavailable":""}
+                          >
+
+                            <input
+                              type="radio"
+                              name="destinatario"
+                              checked={target===item.id}
+                              disabled={blocked}
+                              onChange={()=>setTarget(item.id)}
+                            />
+
+                            <span>{item.label}</span>
+
+                            {blocked&&(
+                              <small>Indisponível</small>
+                            )}
+
+                          </label>
+
+                        );
+                      })}
+
+                      <label className={
+                        eligible.some(s=>s.id==="rh")
+                          ?"":"unavailable"
+                      }>
+
+                        <input
+                          type="radio"
+                          name="destinatario"
+                          checked={target==="nao-sei"}
+                          disabled={!eligible.some(s=>s.id==="rh")}
+                          onChange={()=>setTarget("nao-sei")}
+                        />
+
+                        <span>Não sei para quem enviar</span>
+
+                      </label>
+
+                      {!eligible.length&&(
+
+                        <p className="ea-error">
+
+                          Não há um setor elegível para receber
+                          este relato.
+
+                        </p>
+
+                      )}
+
+                    </div>
+
+                  )}
+
+                  {navigation(
+                    4,
+                    !risk||!involved.length||!valid,
+                    "Revisar"
+                  )}
+
+                </>
+              )}
+
+              {step===4&&schema&&(
+
+                <>
+
+                  <h2>Confira sua mensagem.</h2>
+
+                  <div className="ea-review">
+
+                    <small>TIPO DE ATENDIMENTO</small>
+                    <strong>{schema.title}</strong>
+
+                    <small>ASSUNTOS</small>
+                    <p>{subjects.join("; ")}</p>
+
+                    <small>DESTINATÁRIO</small>
+                    <strong>{sectorNames[target]}</strong>
+
+                    <small>RISCO IMEDIATO</small>
+                    <p>{risk}</p>
+
+                    <small>ENVOLVIMENTO</small>
+                    <p>
+                      {involved.map(id=>
+                        conflictOptions[id]
+                      ).join("; ")}
+                    </p>
+
+                    <small>SUA MENSAGEM</small>
+
+                    <p className="ea-review-text">
+                      {message}
+                    </p>
+
+                    {schema.fields.map(([key,label])=>
+                      details[key]?.trim()?(
+
+                        <React.Fragment key={key}>
+
+                          <small>{label}</small>
+
+                          <p className="ea-review-text">
+                            {details[key]}
+                          </p>
+
+                        </React.Fragment>
+
+                      ):null
+                    )}
+
+                  </div>
+
+                  <div className="ea-small-note ea-privacy">
+
+                    <ShieldCheck size={18}/>
+
+                    <span>
+                      Envio sem identificação pelo FormSubmit,
+                      que pode conservar a mensagem por 30 dias.
+                      Não haverá acompanhamento ou resposta
+                      individual pelo canal nesta etapa.
+                    </span>
+
+                  </div>
+
+                  {error&&(
+                    <p className="ea-error" role="alert">
+                      {error}
+                    </p>
+                  )}
+
+                  <div className="ea-actions">
+
+                    <button
+                      className="ea-back"
+                      disabled={busy||uncertain}
+                      onClick={()=>go(3)}
+                    >
+                      <ArrowLeft size={16}/> Voltar
+                    </button>
+
+                    {uncertain?(
+
+                      <button
+                        className="ea-primary"
+                        onClick={()=>{
+
+                          if(window.confirm(
+                            "Encerrar sem reenviar?"
+                          )){
+                            restart();
+                          }
+
+                        }}
+                      >
+                        Encerrar
+                      </button>
+
+                    ):(
+
+                      <button
+                        className="ea-primary"
+                        disabled={busy||!valid}
+                        onClick={submit}
+                      >
+                        {busy?"Enviando...":"Enviar mensagem"}
+                        <Send size={17}/>
+                      </button>
+
+                    )}
+
+                  </div>
+
+                </>
+              )}
+
+              {step===5&&(
+
+                <div className="ea-success">
+
+                  <Heart size={61} strokeWidth={1.2}/>
+
+                  <h2>Obrigado por confiar em nós.</h2>
+
+                  <p>
+                    Sua mensagem foi aceita pelo serviço de envio.
+                  </p>
+
+                  <Link to="/" className="ea-primary">
+                    Voltar ao Portal
+                    <ArrowRight size={16}/>
+                  </Link>
+
+                  <button
+                    className="ea-link-button"
+                    onClick={restart}
+                  >
+                    Enviar outra mensagem
+                  </button>
+
+                </div>
+
+              )}
+
             </motion.div>
+
           </AnimatePresence>
 
-        </main>
+        </section>
+
       </div>
+
+      <footer className="ea-footer">
+        <Heart size={13}/>
+        Cuidar também faz parte do nosso trabalho.
+      </footer>
 
     </div>
   );
 }
 
-export function EstamosAquiPage() {
-
-  return (
-    <MotionConfig reducedMotion="user">
-      <Experience/>
-    </MotionConfig>
-  );
+function reduceExit(reduced){
+  return reduced?{}:{opacity:0,y:-5};
 }
 
 export default EstamosAquiPage;

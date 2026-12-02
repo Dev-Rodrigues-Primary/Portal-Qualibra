@@ -409,3 +409,396 @@
     --pq-art:url("data:image/svg+xml,%0A%20%20%20%20%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20%20%20%20%20viewBox%3D%220%200%201200%20650%22%3E%0A%20%20%20%20%20%20%3Cg%20fill%3D%22none%22%0A%20%20%20%20%20%20%20%20stroke%3D%22%23a1afbf%22%0A%20%20%20%20%20%20%20%20stroke-width%3D%221.2%22%0A%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%0A%20%20%20%20%20%20%20%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M420%200%0A%20%20%20%20%20%20%20%20%20%20L850%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M525%200%0A%20%20%20%20%20%20%20%20%20%20L955%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M630%200%0A%20%20%20%20%20%20%20%20%20%20L1060%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M735%200%0A%20%20%20%20%20%20%20%20%20%20L1165%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M840%200%0A%20%20%20%20%20%20%20%20%20%20L1270%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M945%200%0A%20%20%20%20%20%20%20%20%20%20L1375%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22%0A%20%20%20%20%20%20%20%20%20%20M1050%200%0A%20%20%20%20%20%20%20%20%20%20L1480%20650%0A%20%20%20%20%20%20%20%20%22%20opacity%3D%22.3%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3C%2Fsvg%3E%0A%20%20");
   }
 }
+
+/* PQ_EDITORIAL_EXPERIENCE_V1 */
+
+@media screen{
+
+  /* Fundo contínuo, sem recortes retangulares. */
+
+  [data-pq-shell] > .pq-atmosphere{
+
+    inset:0!important;
+
+    background:
+      radial-gradient(
+        ellipse 75vw 680px at 90% 80px,
+        var(--pq-glow),
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 65vw 850px at 0% 450px,
+        var(--pq-secondary),
+        transparent 100%
+      ),
+      linear-gradient(
+        155deg,
+        var(--pq-upper),
+        var(--pq-base)
+      )!important;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="prism"]
+  ) > .pq-atmosphere{
+
+    background:
+      radial-gradient(
+        ellipse 45vw 400px at 50% 350px,
+        #fff,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 65vw 650px at 0% 100px,
+        #f4dfb677,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 70vw 750px at 100% 140px,
+        #cad9f6aa,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 65vw 800px at 90% 850px,
+        #d8c5ef77,
+        transparent 100%
+      ),
+      #f6f7fa!important;
+  }
+
+  [data-pq-shell] > .pq-atmosphere::before{
+
+    width:100%!important;
+    height:min(900px,110vh)!important;
+
+    background-size:100% auto!important;
+
+    background-position:top center!important;
+
+    mask-image:linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 18%,
+      #000 48%,
+      transparent 100%
+    );
+
+    opacity:.52!important;
+  }
+
+  [data-pq-shell] > .pq-atmosphere::after{
+    display:none!important;
+  }
+
+  /* Evitar que as áreas internas repitam
+     o desenho do fundo global. */
+
+  [data-pq-shell] :is(
+    .sx-root.sx-entry,
+    .sx-root .sx-hero,
+    .op-root .op-entry,
+    .op-root .op-heading,
+    .tech-root.tech-entry,
+    .tech-root .tech-noc-hero,
+    .tech-root .tech-lab-hero
+  ){
+
+    background:transparent!important;
+    box-shadow:none!important;
+    border:0!important;
+    border-radius:0!important;
+  }
+
+  /* Entradas dos módulos: formato editorial. */
+
+  [data-pq-shell] :is(
+    .sx-paths,
+    .op-launch-grid
+  ){
+
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    gap:0!important;
+
+    max-width:900px;
+  }
+
+  [data-pq-shell] :is(
+    .sx-path,
+    .op-launch
+  ){
+
+    background:transparent!important;
+    color:var(--sx-ink,var(--op-ink,#304052))!important;
+
+    border:0!important;
+    border-bottom:1px solid var(--pq-border)!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+
+    min-height:0!important;
+
+    padding:26px 12px!important;
+
+    transition:background .2s!important;
+  }
+
+  [data-pq-shell] :is(
+    .sx-path,
+    .op-launch
+  ):hover{
+
+    background:#ffffff66!important;
+    transform:none!important;
+  }
+
+  [data-pq-shell] :is(
+    .sx-path-official,
+    .op-launch-featured
+  ) p{
+
+    color:var(--sx-muted,var(--op-muted,#657789))!important;
+  }
+
+  [data-pq-shell] :is(
+    .sx-path-official,
+    .op-launch-featured
+  ) :is(.sx-kicker,.op-kicker){
+
+    color:var(--sx-accent,var(--op-accent,#657789))!important;
+  }
+
+  [data-pq-shell] .sx-path-official .sx-path-icon{
+    background:#e5f4f8!important;
+    color:var(--sx-accent)!important;
+  }
+
+  [data-pq-shell] .op-launch-featured .op-icon{
+    background:#f1e9f9!important;
+    color:var(--op-accent)!important;
+  }
+
+  [data-pq-shell] :is(
+    .sx-path-action,
+    .op-launch-bottom
+  ){
+
+    padding-top:8px!important;
+    border-top:0!important;
+  }
+
+  [data-pq-shell] .sx-path{
+
+    display:grid!important;
+
+    grid-template-columns:70px 1fr;
+    gap:8px 20px!important;
+    align-items:start!important;
+  }
+
+  [data-pq-shell] .sx-path>.sx-kicker{
+    grid-column:2;
+    grid-row:1;
+  }
+
+  [data-pq-shell] .sx-path>.sx-path-icon{
+    grid-column:1;
+    grid-row:1 / 4;
+  }
+
+  [data-pq-shell] .sx-path>h2,
+  [data-pq-shell] .sx-path>p,
+  [data-pq-shell] .sx-path>.sx-path-action{
+    grid-column:2;
+  }
+
+  [data-pq-shell] .op-launch{
+
+    display:grid!important;
+    grid-template-columns:70px 1fr;
+    gap:8px 20px!important;
+  }
+
+  [data-pq-shell] .op-launch-top{
+    grid-column:1;
+    grid-row:1 / 4;
+    display:block!important;
+  }
+
+  [data-pq-shell] .op-launch-top>.op-kicker{
+    display:none;
+  }
+
+  [data-pq-shell] .op-launch>h2,
+  [data-pq-shell] .op-launch>p,
+  [data-pq-shell] .op-launch-bottom{
+    grid-column:2;
+  }
+
+  /* Catálogos: linhas integradas. */
+
+  [data-pq-shell] :is(
+    .sx-catalog,
+    .op-catalog
+  ){
+
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:0!important;
+  }
+
+  [data-pq-shell] :is(
+    .sx-card,
+    .op-card
+  ){
+
+    background:transparent!important;
+    border:0!important;
+    border-bottom:1px solid var(--pq-border)!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+
+    padding:24px 7px!important;
+    min-height:0!important;
+  }
+
+  [data-pq-shell] .op-card{
+
+    display:grid!important;
+    grid-template-columns:60px minmax(0,1fr) auto;
+    gap:8px 15px!important;
+    align-items:center;
+  }
+
+  [data-pq-shell] .op-card>.op-icon{
+    grid-column:1;
+    grid-row:1 / 5;
+    align-self:start;
+  }
+
+  [data-pq-shell] .op-card>:is(
+    h3,p,small,.op-kicker
+  ){
+    grid-column:2;
+  }
+
+  [data-pq-shell] .op-card>.op-primary{
+
+    grid-column:3;
+    grid-row:1 / 5;
+
+    align-self:center;
+    margin:0!important;
+
+    border-radius:999px!important;
+  }
+
+  [data-pq-shell] .sx-card-bottom{
+    border:0!important;
+  }
+
+  [data-pq-shell] .sx-open{
+    border-radius:999px!important;
+    max-width:220px;
+  }
+
+  [data-pq-shell] .sx-auth-info{
+    background:transparent!important;
+    border:0!important;
+    border-radius:0!important;
+    padding:7px 0!important;
+  }
+
+  [data-pq-shell] .op-knowledge-list>.op-panel{
+    border:0!important;
+    border-bottom:1px solid var(--pq-border)!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+
+  /* Dashboard e catálogos legados. */
+
+  [data-pq-shell] .glass-card{
+
+    border:0!important;
+    border-bottom:1px solid var(--pq-border)!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+
+  [data-pq-shell] .glass-card:hover{
+    transform:none!important;
+    background:#ffffff66!important;
+  }
+
+  [data-pq-shell] .grid:has(>.glass-card){
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:0!important;
+  }
+
+  /* Tecnologia: acessos e recursos.
+     Métricas, gráficos e tabelas permanecem intactos. */
+
+  [data-pq-shell] :is(
+    .tech-paths,
+    .tech-choices,
+    .tech-launch-grid,
+    .tech-resource-grid,
+    .tech-entry-grid
+  ){
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:0!important;
+  }
+
+  [data-pq-shell] :is(
+    .tech-path,
+    .tech-choice,
+    .tech-entry-card,
+    .tech-launch-card,
+    .tech-resource-card,
+    .tech-option
+  ){
+    background:transparent!important;
+    box-shadow:none!important;
+    border:0!important;
+    border-bottom:1px solid var(--pq-border)!important;
+    border-radius:0!important;
+    color:#234b3c!important;
+    min-height:0!important;
+  }
+
+  [data-pq-shell] :is(
+    .tech-path,
+    .tech-choice,
+    .tech-entry-card,
+    .tech-launch-card,
+    .tech-resource-card,
+    .tech-option
+  ) :is(h2,h3,p,small){
+
+    color:inherit!important;
+  }
+
+  /* Inputs, gráficos, modais e documentos
+     não recebem a remoção generalizada de bordas. */
+
+  @media(max-width:700px){
+
+    [data-pq-shell] .op-card{
+      grid-template-columns:45px minmax(0,1fr);
+    }
+
+    [data-pq-shell] .op-card>.op-primary{
+      grid-row:auto;
+      grid-column:2;
+      justify-self:start;
+      margin-top:12px!important;
+    }
+
+    [data-pq-shell] .pq-atmosphere::before{
+      height:420px!important;
+    }
+  }
+}
