@@ -127,7 +127,7 @@ const risks = [
 const emailValid = value =>
   /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value || "");
 
-function configuration() {
+function eaLegacyConfiguration() {
 
   let url = "";
 
@@ -229,6 +229,254 @@ router.use(express.json({
   limit:"40kb",
   strict:true
 }));
+
+
+
+// EA_FORMSUBMIT_V1
+
+const EA_FORM_URL=
+  "http://portalqualibra.local/estamos-aqui";
+
+function configuration(){
+
+  const previous=eaLegacyConfiguration();
+
+  const development=
+    process.env.EA_DEV_MODE==="true";
+
+  const publicUrl=development
+    ? "http://localhost:8080/estamos-aqui"
+    : process.env.EA_PUBLIC_URL;
+
+  let url=null;
+
+  try {
+
+    const parsed=new URL(publicUrl);
+
+    const validDev=development &&
+      parsed.href==="http://localhost:8080/estamos-aqui";
+
+    const validProduction=!development &&
+      parsed.protocol==="https:" &&
+      parsed.hostname==="portalqualibra.local" &&
+      parsed.pathname==="/estamos-aqui" &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.search &&
+      !parsed.hash;
+
+    if(validDev || validProduction){
+      url=parsed.href;
+    }
+
+  } catch {}
+
+  const recipients=[
+    process.env.EA_RH,
+    process.env.EA_DONO_1,
+    process.env.EA_DONO_2
+  ];
+
+  const expected=[
+    "b.rodrigues@qualibra.com.br",
+    "jleite@qualibra.com.br",
+    "jchagas@qualibra.com.br"
+  ];
+
+  const validRecipients=
+    recipients.every((email,index)=>
+      email===expected[index]
+    );
+
+  const enabled=Boolean(
+    process.env.EA_ENABLED==="true" &&
+    url &&
+    validRecipients
+  );
+
+  return {
+    ...previous,
+    url,
+    origin:url?new URL(url).origin:null,
+    enabled
+  };
+}
+
+export async function eaFormSubmitRequest(payload){
+
+  const recipients=[
+    process.env.EA_RH,
+    process.env.EA_DONO_1,
+    process.env.EA_DONO_2
+  ];
+
+  const addresses=Array.isArray(payload.to)
+    ? payload.to
+    : [payload.to];
+
+  if(
+    addresses.length!==1 ||
+    !recipients.includes(addresses[0]) ||
+    !addresses[0] ||
+    typeof payload.text!=="string" ||
+    typeof payload.subject!=="string"
+  ){
+    return {
+      accepted:false,
+      status:"invalid-recipient-or-content"
+    };
+  }
+
+  try {
+
+    const response=await fetch(
+      "https://formsubmit.co/ajax/"+
+      encodeURIComponent(addresses[0]),
+      {
+        method:"POST",
+
+        headers:{
+          "Content-Type":"application/json",
+          "Accept":"application/json"
+        },
+
+        body:JSON.stringify({
+          _subject:payload.subject
+            .replace(/[\r\n]/g," ")
+            .slice(0,180),
+
+          _captcha:"false",
+          _template:"table",
+          _url:EA_FORM_URL,
+
+          Relato:payload.text
+        }),
+
+        redirect:"error",
+
+        signal:AbortSignal.timeout(20000)
+      }
+    );
+
+    const result=await response.json();
+
+    const message=String(
+      result.message || ""
+    ).toLowerCase();
+
+    if(/activat|confirm your email|not confirmed/.test(message)){
+      return {
+        accepted:false,
+        status:"activation-required"
+      };
+    }
+
+    const accepted=
+      response.ok &&
+      (
+        result.success===true ||
+        result.success==="true"
+      ) &&
+      /success|submitted|sent/.test(message) &&
+      !/failed|error|unable|spam|invalid/.test(message);
+
+    return {
+      accepted,
+      status:accepted
+        ?"accepted"
+        :"unconfirmed-http-"+response.status
+    };
+
+  } catch {
+
+    return {
+      accepted:false,
+      status:"communication-error"
+    };
+  }
+}
+
+
+
+router.use((req,res,next)=>{
+
+  const original=res.json.bind(res);
+
+  res.json=function(data){
+
+    if(
+      req.method==="GET" &&
+      req.path==="/config" &&
+      data &&
+      typeof data==="object"
+    ){
+
+      for(const key of [
+        "available",
+        "configured",
+        "destinationLabels",
+        "involvedLabels"
+      ]){
+
+        if(
+          data[key] &&
+          typeof data[key]==="object" &&
+          !Array.isArray(data[key])
+        ){
+          data[key]={...data[key]};
+
+          delete data[key].gerencia;
+        }
+      }
+
+      if(data.destinationLabels?.donos){
+        data.destinationLabels.donos="Gerência";
+      }
+
+      if(data.involvedLabels){
+
+        for(const key of Object.keys(
+          data.involvedLabels
+        )){
+
+          if(typeof data.involvedLabels[key]==="string"){
+
+            data.involvedLabels[key]=
+              data.involvedLabels[key]
+                .replace(/donos/gi,"Gerência")
+                .replace(/proprietários/gi,"responsáveis da Gerência");
+          }
+        }
+      }
+    }
+
+    if(
+      req.method==="POST" &&
+      req.path==="/submit" &&
+      data &&
+      typeof data==="object"
+    ){
+
+      const accepted=data.delivered===true;
+
+      delete data.delivered;
+
+      data.accepted=accepted;
+
+      if(accepted){
+
+        data.message=
+          "Solicitação encaminhada ao serviço de envio. "+
+          "A entrega na caixa postal não é confirmada em tempo real.";
+      }
+    }
+
+    return original(data);
+  };
+
+  next();
+});
 
 router.get("/config",(req,res)=>{
 
@@ -425,72 +673,20 @@ async function deliver(
   recipient,
   index,
   text
-) {
+) 
+{
+  try {
 
-  const now = Date.now();
+    const urgent = report.risk !== "Não";
 
-  for (const [id,item] of smtpAttempts) {
-    if (now-item.time > 600000) {
-      smtpAttempts.delete(id);
-    }
-  }
-
-  const attemptKey = [
-    report.requestId,
-    report.destination,
-    index,
-    recipient
-  ].join(":");
-
-  // Evita reenvio durante a mesma tentativa.
-  // Nao armazena o relato no banco.
-
-  if (smtpAttempts.has(attemptKey)) {
-    return smtpAttempts.get(attemptKey).result;
-  }
-
-  const result = (async()=>{
-
-    const transport = nodemailer.createTransport({
-      host:config.host,
-      port:25,
-      secure:false,
-      requireTLS:true,
-      connectionTimeout:12000,
-      greetingTimeout:12000,
-      socketTimeout:30000,
-
-      tls:{
-        minVersion:"TLSv1.2",
-        rejectUnauthorized:true
-      },
-
-      logger:false,
-      debug:false,
-      disableFileAccess:true,
-      disableUrlAccess:true
-    });
-
-    try {
-
-      const urgent = report.risk !== "Não";
-
-      const info = await transport.sendMail({
-
-        from:{
-          name:"Estamos Aqui | Qualibra",
-          address:config.from
-        },
-
-        to:recipient,
-
-        subject:config.testMode
+    const result=await eaFormSubmitRequest({
+      to:recipient,
+      subject:config.testMode
           ? "Estamos Aqui | Teste tecnico"
           : urgent
             ? "Estamos Aqui | Prioridade de analise"
             : "Estamos Aqui | Novo relato",
-
-        text:config.testMode
+      text:config.testMode
           ? [
               "TESTE TECNICO DO PORTAL QUALIBRA.",
               "",
@@ -500,59 +696,16 @@ async function deliver(
               "Nao representa denuncia ou pedido de apoio.",
               "Nenhum relato real foi transmitido."
             ].join("\n")
-          : text,
+          : text
+    });
 
-        envelope:{
-          from:config.from,
-          to:[recipient]
-        }
-      });
+    return result.accepted;
 
-      const accepted = (info.accepted || [])
-        .map(value=>String(value).toLowerCase());
-
-      const rejected = info.rejected || [];
-
-      return (
-        accepted.includes(recipient.toLowerCase()) &&
-        rejected.length === 0 &&
-        /^250\b/.test(String(info.response || ""))
-      );
-
-    } catch(error) {
-
-      // Nao registrar relato, email, IP do autor
-      // ou a resposta SMTP completa.
-
-      const code = String(error.code || "");
-
-      const safeCode =
-        /^[A-Z0-9_-]{1,32}$/.test(code)
-          ? code
-          : "SMTP_ERROR";
-
-      console.warn(
-        "[Estamos Aqui] Falha SMTP:",
-        safeCode,
-        Number(error.responseCode || 0)
-      );
-
-      return false;
-
-    } finally {
-
-      transport.close();
-    }
-
-  })();
-
-  smtpAttempts.set(attemptKey,{
-    time:now,
-    result
-  });
-
-  return result;
+  } catch {
+    return false;
+  }
 }
+
 
 // EA_SMTP_TRANSPORT_END
 // Global, in-memory abuse protection.

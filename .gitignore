@@ -7,3 +7,6 @@ DEPLOY_UBUNTU/
 *.log
 /.env.qualifynance
 /.env.estamos-aqui
+
+/Backend/data/technology-access.json
+/Backend/data/technology-ideas.jsonl

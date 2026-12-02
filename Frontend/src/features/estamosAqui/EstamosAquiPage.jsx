@@ -840,7 +840,7 @@ function Experience() {
 
       if(
         response.ok &&
-        result.delivered===true
+        result.accepted===true
       ) {
 
         setReport(fresh(null));
@@ -969,7 +969,7 @@ function Experience() {
 
         <aside className="ea-side">
 
-          <MobileAccess url={config?.url || "http://portalqualibra.local/estamos-aqui"}/>
+          <MobileAccess url={config?.url?.startsWith("https://") ? config.url : "http://portalqualibra.local/estamos-aqui"}/>
 
           <Notice>
             <strong>Preserve sua privacidade.</strong>
@@ -1011,6 +1011,35 @@ function Experience() {
         </aside>
 
         <main className="ea-form-panel">
+    <div role="note" style={{
+      marginBottom:20,
+      padding:"15px 17px",
+      background:"#faf7f8",
+      border:"1px solid #e8dce0",
+      borderRadius:12,
+      fontSize:12,
+      lineHeight:1.65,
+      color:"#62545c"
+    }}>
+      <strong>Privacidade do canal</strong>
+      <p style={{marginTop:5}}>
+        Não solicitamos nome, e-mail ou login.
+        As respostas são transmitidas pelo FormSubmit,
+        serviço externo que armazena formulários por
+        até 30 dias. Evite informações pessoais
+        desnecessárias. O envio não garante
+        anonimato absoluto.
+      </p>
+      {["localhost","127.0.0.1"].includes(
+        window.location.hostname
+      ) && (
+        <p style={{marginTop:7,fontWeight:650}}>
+          Ambiente de desenvolvimento:
+          utilize somente informações fictícias.
+        </p>
+      )}
+    </div>
+  
 
           {config?.testMode && correctOrigin && (
             <div
@@ -1084,37 +1113,20 @@ function Experience() {
               {finished ? (
 
                 <div className="ea-success">
-
-                  <CheckCircle2 size={52}/>
-
-                  <h2
-                    ref={heading}
-                    tabIndex={-1}
-                  >
-                    Recebimento pelo servidor confirmado.
-                  </h2>
-
-                  <p>
-                    O servidor de e-mail da Qualibra
-                    aceitou a mensagem. Isso não
-                    significa que o relato já foi
-                    lido ou analisado.
-                  </p>
-
-                  <p>
-                    Nesta etapa não há protocolo,
-                    resposta individual ou
-                    acompanhamento pelo sistema.
-                  </p>
-
-                  <button
+    <h2>Solicitação encaminhada</h2>
+    <p>
+      O serviço de envio aceitou sua solicitação.
+      Isso não confirma o recebimento ou a leitura
+      pelo destinatário.
+    </p>
+    <CheckCircle2 size={52}/>
+<button
                     className="ea-primary"
                     onClick={reset}
                   >
                     Encerrar
                   </button>
-
-                </div>
+  </div>
 
               ) : step===0 ? (
 

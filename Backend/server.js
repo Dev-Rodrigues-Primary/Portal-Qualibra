@@ -1,3 +1,4 @@
+import technologyRouter, {technologyObserve} from './technology-router.js';
 import estamosAquiRouter from './estamos-aqui.js';
 import express from 'express';
 import fs from 'fs';
@@ -8,6 +9,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.use(technologyObserve);
+app.use('/api/technology',technologyRouter);
+
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '127.0.0.1'; // Escuta apenas localmente
 

@@ -140,11 +140,11 @@
   },
   {
     id: 'ti-infra',
-    title: 'TI & Infraestrutura de Rede Local',
+    title: "Tecnologia & Desenvolvimento",
     category: 'recursos',
     subCategory: 'Infraestrutura',
     type: 'Rede',
-    desc: 'Status dos servidores operacionais, IPs internos e parâmetros de contingência.',
+    desc: "Central técnica e espaço de ideias para evoluir os softwares internos.",
     route: '/ti',
     icon: 'Server'
   }

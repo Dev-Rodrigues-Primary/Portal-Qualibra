@@ -1,23 +1,27 @@
-﻿import React, { useState, useMemo } from 'react';
-import { Breadcrumbs } from '../../components/navigation/Breadcrumbs';
-import { 
-  ExternalLink, 
-  ShieldCheck, 
-  Search, 
-  Building2, 
-  Lock, 
-  CheckCircle2, 
-  Globe, 
-  FileCheck, 
-  Filter, 
-  Sparkles, 
-  AlertTriangle, 
-  KeyRound, 
-  Users,
-  Briefcase,
-  Landmark,
-  Scale
-} from 'lucide-react';
+import React,{
+  useState,useEffect,useRef,useMemo
+} from "react";
+
+import {Link,useSearchParams} from "react-router-dom";
+import {motion,AnimatePresence,useReducedMotion}
+  from "motion/react";
+import {gsap} from "gsap";
+import {useAutoAnimate}
+  from "@formkit/auto-animate/react";
+
+import {
+  ArrowLeft,ArrowRight,ArrowUpRight,
+  Landmark,Monitor,Search,Star,
+  ExternalLink,Plus,X,Pencil,Trash2,
+  ShieldCheck,Lock,Globe,Building2,
+  Layers,FileCheck,Briefcase,
+  LayoutGrid,Link2,AlertTriangle
+} from "lucide-react";
+
+import {SistemasScene} from "./SistemasScene";
+import "./sistemas-experience.css";
+
+// Catalogo preservado diretamente do arquivo existente.
 
 const SISTEMAS_GOVERNAMENTAIS = [
   {
@@ -154,199 +158,1228 @@ const SISTEMAS_GOVERNAMENTAIS = [
   }
 ];
 
-export function SistemasPage() {
-  const [busca, setBusca] = useState('');
-  const [categoriaAtiva, setCategoriaAtiva] = useState('Todos');
+const STORE="qualibra-access-workspace-v1";
 
-  const categorias = [
-    { id: 'Todos', label: 'Todos os Sistemas' },
-    { id: 'Fiscal', label: 'Fiscal & Tributário' },
-    { id: 'DP', label: 'Departamento Pessoal (DP)' },
-    { id: 'Societário', label: 'Societário & Juntas' },
-    { id: 'Certidões', label: 'Certidões Negativas (CNDs)' }
-  ];
+const categories=[
+  ["Todos","Todos os portais"],
+  ["Fiscal","Fiscal & Tributário"],
+  ["DP","Departamento Pessoal"],
+  ["Societário","Societário"],
+  ["Certidões","Certidões"]
+];
 
-  // Filtro inteligente por texto e categoria
-  const sistemasFiltrados = useMemo(() => {
-    return SISTEMAS_GOVERNAMENTAIS.filter(sis => {
-      const matchCat = categoriaAtiva === 'Todos' || sis.categoria === categoriaAtiva;
-      const term = busca.toLowerCase();
-      const matchBusca = !term || 
-        sis.nome.toLowerCase().includes(term) ||
-        sis.desc.toLowerCase().includes(term) ||
-        sis.dominio.toLowerCase().includes(term);
-      return matchCat && matchBusca;
-    });
-  }, [busca, categoriaAtiva]);
+const normalize=value=>String(value??"")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase()
+  .trim();
+
+function validUrl(value){
+
+  try{
+
+    const url=new URL(value);
+
+    if(
+      !["https:","http:"].includes(url.protocol) ||
+      !url.hostname ||
+      url.username ||
+      url.password
+    ){
+      return null;
+    }
+
+    return url;
+
+  }catch{
+    return null;
+  }
+}
+
+function customUrl(value){
+
+  const url=validUrl(value);
+
+  // Evitar armazenar tokens e parametros de sessao.
+
+  if(!url || url.search || url.hash){
+    return null;
+  }
+
+  return url;
+}
+
+function loadWorkspace(){
+
+  try{
+
+    const parsed=JSON.parse(
+      localStorage.getItem(STORE)||"{}"
+    );
+
+    const favorites=Array.isArray(parsed.favorites)
+      ? [...new Set(
+        parsed.favorites.filter(id=>
+          typeof id==="string" &&
+          SISTEMAS_GOVERNAMENTAIS.some(s=>s.id===id)
+        )
+      )]
+      : [];
+
+    const custom=Array.isArray(parsed.custom)
+      ? parsed.custom.filter(item=>
+        item &&
+        typeof item.id==="string" &&
+        typeof item.name==="string" &&
+        item.name.length<=80 &&
+        typeof item.description==="string" &&
+        item.description.length<=180 &&
+        customUrl(item.url)
+      ).slice(0,100)
+      : [];
+
+    return {favorites,custom};
+
+  }catch{
+
+    return {
+      favorites:[],
+      custom:[]
+    };
+  }
+}
+
+function categoryIcon(category){
+
+  switch(category){
+    case "Fiscal": return Landmark;
+    case "DP": return Briefcase;
+    case "Societário": return Building2;
+    case "Certidões": return FileCheck;
+    default: return Globe;
+  }
+}
+
+function matches(item,query){
+
+  const term=normalize(query);
+
+  if(!term) return true;
+
+  return normalize([
+    item.nome,
+    item.name,
+    item.desc,
+    item.description,
+    item.categoria,
+    item.esfera,
+    item.autenticacao,
+    item.dominio,
+    item.url
+  ].filter(Boolean).join(" ")).includes(term);
+}
+
+function Entry(){
+
+  const scope=useRef();
+  const reduce=useReducedMotion();
+
+  useEffect(()=>{
+
+    if(reduce) return;
+
+    const context=gsap.context(()=>{
+
+      gsap.from(".sx-reveal",{
+        opacity:0,
+        y:24,
+        duration:.85,
+        stagger:.12,
+        ease:"power3.out"
+      });
+
+    },scope);
+
+    return ()=>context.revert();
+
+  },[reduce]);
 
   return (
-    <div className="space-y-6 pb-16 animate-fade-in-up">
-      
-      {/* BREADCRUMBS */}
-      <div className="no-print">
-        <Breadcrumbs items={[{ label: 'Acessos Oficiais' }, { label: 'Sistemas Governamentais Validados' }]} />
-      </div>
 
-      {/* HEADER EXECUTIVO PREMIUM */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 lg:p-8 text-white shadow-xl border border-slate-700/60">
-        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute right-32 -bottom-20 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
+    <div
+      className="sx-root sx-entry"
+      ref={scope}
+    >
 
-        <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 backdrop-blur-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Proteção Anti-Phishing Ativa
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                <ShieldCheck className="w-3 h-3" /> Domínios Oficiais Governamentais (.gov.br)
-              </span>
-            </div>
+      <div className="sx-top sx-reveal">
 
-            <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              Sistemas Governamentais Homologados
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-              Diretório seguro de acessos diretos para Receita Federal, Previdência, SEFAZ, Juntas Comerciais e Prefeituras. Elimina o risco de anúncios falsificados no Google para resguardar certificados digitais e dados de clientes.
-            </p>
-          </div>
+        <Link to="/" className="sx-back">
+          <ArrowLeft size={17}/> Portal Qualibra
+        </Link>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/15 text-xs font-mono text-slate-300 text-center sm:text-right">
-              <span className="text-[10px] uppercase text-emerald-400 block font-bold">Status do Diretório:</span>
-              <span className="font-bold text-white">100% Criptografia TLS/HTTPS</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* PAINEL DE CONTROLE: BUSCA E FILTROS */}
-      <div className="rounded-3xl border border-slate-200 bg-white/90 backdrop-blur-md p-5 lg:p-6 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-          
-          {/* CAMPO DE BUSCA EM TEMPO REAL */}
-          <div className="relative w-full md:max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-            <input 
-              type="text" 
-              value={busca}
-              onChange={e => setBusca(e.target.value)}
-              placeholder="Buscar por portal, sigla ou serviço (ex: e-CAC, Sintegra, FGTS)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-900 text-xs shadow-inner focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
-            />
-            {busca && (
-              <button 
-                onClick={() => setBusca('')}
-                className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600 font-bold"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          {/* TOTALIZADOR DE SISTEMAS ENCONTRADOS */}
-          <span className="text-xs font-mono text-slate-500 self-start md:self-auto">
-            {sistemasFiltrados.length} sistemas oficiais disponíveis
-          </span>
-        </div>
-
-        {/* ABAS DE CATEGORIAS */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider mr-1 flex items-center gap-1">
-            <Filter className="w-3 h-3" /> Filtrar:
-          </span>
-          {categorias.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setCategoriaAtiva(cat.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 border cursor-pointer ${
-                categoriaAtiva === cat.id
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                  : 'bg-slate-50 text-slate-600 border-slate-200/80 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* GRID DE CARDS DOS SISTEMAS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {sistemasFiltrados.map(sis => {
-          let badgeEsfera = 'bg-slate-100 text-slate-700 border-slate-200';
-          if (sis.esfera === 'Federal') badgeEsfera = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-          if (sis.esfera === 'Trabalhista') badgeEsfera = 'bg-indigo-50 text-indigo-800 border-indigo-200';
-          if (sis.esfera === 'Estadual') badgeEsfera = 'bg-purple-50 text-purple-800 border-purple-200';
-          if (sis.esfera === 'Municipal') badgeEsfera = 'bg-amber-50 text-amber-800 border-amber-200';
-
-          return (
-            <div
-              key={sis.id}
-              className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs hover:shadow-md hover:border-indigo-400/60 transition-all duration-200 flex flex-col justify-between group space-y-4"
-            >
-              <div className="space-y-3">
-                
-                {/* TOPO DO CARD: ESFERA + AUTENTICAÇÃO */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[10px] font-mono font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${badgeEsfera}`}>
-                    {sis.esfera}
-                  </span>
-
-                  <span className="text-[10px] font-mono font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-100 truncate max-w-[150px]" title={sis.autenticacao}>
-                    {sis.authTipo === 'certificado' && '🔒 e-CNPJ / e-CPF'}
-                    {sis.authTipo === 'misto' && '🔑 Gov.br / Código'}
-                    {sis.authTipo === 'livre' && '🌐 Consulta Pública'}
-                  </span>
-                </div>
-
-                {/* TÍTULO E DOMÍNIO */}
-                <div>
-                  <h3 className="font-black text-slate-900 text-sm tracking-tight group-hover:text-indigo-950 transition-colors">
-                    {sis.nome}
-                  </h3>
-                  <span className="text-[10px] font-mono text-slate-400 block mt-0.5 truncate">
-                    {sis.dominio}
-                  </span>
-                </div>
-
-                {/* DESCRIÇÃO */}
-                <p className="text-xs text-slate-600 font-sans leading-relaxed line-clamp-3">
-                  {sis.desc}
-                </p>
-              </div>
-
-              {/* BOTÃO DE ACESSO EXTERNO SEGURO */}
-              <div className="pt-2 border-t border-slate-100">
-                <a
-                  href={sis.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-900 text-slate-800 hover:text-white font-bold text-xs rounded-xl border border-slate-200 hover:border-slate-900 transition-all duration-200 flex items-center justify-between group/btn cursor-pointer shadow-2xs"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 group-hover/btn:text-emerald-400 transition-colors" />
-                    <span>Acessar Portal Seguro</span>
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover/btn:translate-x-0.5 group-hover/btn:text-white transition-all" />
-                </a>
-              </div>
-
-            </div>
-          );
-        })}
-      </div>
-
-      {/* NOTA DE AUDITORIA & PROTOCOLO ANTI-PHISHING */}
-      <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl text-[11px] text-slate-600 flex items-start gap-3 font-mono">
-        <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-        <span className="leading-relaxed">
-          <b>Protocolo de Cibersegurança Qualibra:</b> Todos os endereços deste diretório foram auditados e utilizam certificados SSL/TLS com terminação oficial em órgãos do Estado Brasileiro (terminação <b>.gov.br</b> e <b>.jus.br</b>). O uso deste atalho corporativo previne o sequestro de senhas e a interceptação de procurações eletrônicas do e-CAC e SEFAZ.
+        <span className="sx-kicker">
+          <span className="sx-dot"/>
+          WORKSPACE / ACCESS
         </span>
+
       </div>
+
+      <div className="sx-grid-decoration"/>
+
+      <SistemasScene/>
+
+      <div className="sx-heading">
+
+        <span className="sx-kicker sx-reveal">
+          QUALIBRA / ACCESS HUB
+        </span>
+
+        <h1 className="sx-reveal">
+          Seu trabalho.<br/>
+          <em>Seus sistemas.</em>
+        </h1>
+
+        <p className="sx-reveal">
+          Acesse os portais da sua rotina e
+          organize suas ferramentas em uma
+          estação de trabalho personalizada.
+        </p>
+
+      </div>
+
+      <div className="sx-paths sx-reveal">
+
+        <Link
+          to="/sistemas?view=official"
+          className="sx-path sx-path-official"
+        >
+
+          <span className="sx-kicker">
+            01 / GOVERNMENT ACCESS
+          </span>
+
+          <div className="sx-path-icon">
+            <Landmark size={34} strokeWidth={1.5}/>
+          </div>
+
+          <h2>Portais oficiais</h2>
+
+          <p>
+            Diretório de acessos governamentais
+            organizado por área de atuação.
+          </p>
+
+          <span className="sx-path-action">
+            Explorar diretório
+            <ArrowUpRight size={21}/>
+          </span>
+
+        </Link>
+
+        <Link
+          to="/sistemas?view=workspace"
+          className="sx-path sx-path-workspace"
+        >
+
+          <span className="sx-kicker">
+            02 / PERSONAL WORKSPACE
+          </span>
+
+          <div className="sx-path-icon">
+            <Monitor size={34} strokeWidth={1.5}/>
+          </div>
+
+          <h2>Meus sistemas</h2>
+
+          <p>
+            Favoritos, atalhos corporativos
+            e ferramentas que fazem parte
+            do seu dia a dia.
+          </p>
+
+          <span className="sx-path-action">
+            Abrir estação de trabalho
+            <ArrowUpRight size={21}/>
+          </span>
+
+        </Link>
+
+      </div>
+
+      <footer className="sx-entry-footer">
+        <Layers size={15}/>
+        Produtividade digital · Grupo Qualibra
+      </footer>
 
     </div>
+
+  );
+}
+
+function Top({children}){
+
+  return (
+
+    <div className="sx-top">
+
+      <Link to="/sistemas" className="sx-back">
+        <ArrowLeft size={17}/> Access Hub
+      </Link>
+
+      {children}
+
+    </div>
+
+  );
+}
+
+function Hero({kind,title,description}){
+
+  return (
+
+    <header className="sx-hero">
+
+      <div>
+
+        <span className="sx-kicker">
+          QUALIBRA / {kind==="official"
+            ?"GOVERNMENT ACCESS"
+            :"MY WORKSPACE"}
+        </span>
+
+        <h1>{title}</h1>
+
+        <p>{description}</p>
+
+      </div>
+
+      <div className="sx-hero-art" aria-hidden="true">
+
+        <div className="sx-art-ring"/>
+        <div className="sx-art-ring second"/>
+
+        {kind==="official"
+          ? <Landmark size={60} strokeWidth={1.1}/>
+          : <Monitor size={60} strokeWidth={1.1}/>}
+
+      </div>
+
+    </header>
+
+  );
+}
+
+function SearchBox({value,onChange,placeholder}){
+
+  return (
+
+    <div className="sx-search">
+
+      <Search size={20}/>
+
+      <input
+        type="search"
+        value={value}
+        aria-label={placeholder}
+        placeholder={placeholder}
+        onChange={e=>onChange(e.target.value)}
+      />
+
+      {value&&(
+        <button
+          type="button"
+          onClick={()=>onChange("")}
+          aria-label="Limpar busca"
+        >
+          <X size={17}/>
+        </button>
+      )}
+
+    </div>
+
+  );
+}
+
+function SystemCard({system,favorite,onFavorite}){
+
+  const Icon=categoryIcon(system.categoria);
+  const url=validUrl(system.url);
+
+  return (
+
+    <article className="sx-card">
+
+      <div className="sx-card-top">
+
+        <div className="sx-system-icon">
+          <Icon size={24} strokeWidth={1.7}/>
+        </div>
+
+        <button
+          type="button"
+          className={"sx-favorite "+(favorite?"selected":"")}
+          aria-label={
+            favorite
+              ?"Remover "+system.nome+" dos favoritos"
+              :"Adicionar "+system.nome+" aos favoritos"
+          }
+          aria-pressed={favorite}
+          onClick={()=>onFavorite(system.id)}
+        >
+          <Star
+            size={20}
+            fill={favorite?"currentColor":"none"}
+          />
+        </button>
+
+      </div>
+
+      <div className="sx-card-tags">
+        <span>{system.categoria}</span>
+        <span>{system.esfera}</span>
+      </div>
+
+      <h3>{system.nome}</h3>
+
+      <p>{system.desc}</p>
+
+      <div className="sx-auth-info">
+
+        {system.authTipo==="livre"
+          ? <Globe size={15}/>
+          : <Lock size={15}/>}
+
+        <div>
+          <small>Autenticação cadastrada</small>
+          <strong>{system.autenticacao}</strong>
+        </div>
+
+      </div>
+
+      <div className="sx-card-bottom">
+
+        <span className="sx-domain">
+          <Globe size={13}/>
+          {url?.hostname||"Endereço inválido"}
+        </span>
+
+        {url ? (
+
+          <a
+            className="sx-open"
+            href={url.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Acessar portal
+            <ExternalLink size={15}/>
+          </a>
+
+        ) : (
+
+          <span className="sx-muted">
+            Acesso indisponível
+          </span>
+
+        )}
+
+      </div>
+
+    </article>
+
+  );
+}
+
+function Official({favorites,toggleFavorite}){
+
+  const [query,setQuery]=useState("");
+  const [category,setCategory]=useState("Todos");
+  const [onlyFavorites,setOnlyFavorites]=useState(false);
+  const [parent]=useAutoAnimate({duration:220});
+
+  const availableCategories=useMemo(()=>{
+
+    const list=[...categories];
+
+    for(const item of SISTEMAS_GOVERNAMENTAIS){
+
+      if(!list.some(([id])=>id===item.categoria)){
+        list.push([item.categoria,item.categoria]);
+      }
+    }
+
+    return list;
+
+  },[]);
+
+  const filtered=useMemo(()=>{
+
+    return SISTEMAS_GOVERNAMENTAIS.filter(item=>
+
+      (category==="Todos"||item.categoria===category) &&
+      (!onlyFavorites||favorites.includes(item.id)) &&
+      matches(item,query)
+
+    );
+
+  },[query,category,onlyFavorites,favorites]);
+
+  return (
+
+    <div className="sx-root">
+
+      <Top>
+        <Link
+          to="/sistemas?view=workspace"
+          className="sx-secondary"
+        >
+          <Star size={16}/> Meus sistemas
+        </Link>
+      </Top>
+
+      <Hero
+        kind="official"
+        title="Diretório governamental."
+        description="Acesse os portais cadastrados pela Qualibra, com filtros por departamento e identificação do endereço de destino."
+      />
+
+      <div className="sx-security">
+
+        <ShieldCheck size={23}/>
+
+        <div>
+
+          <strong>Confira o endereço antes de acessar.</strong>
+
+          <p>
+            Os links são provenientes do catálogo
+            existente. Não há verificação automática
+            de disponibilidade ou certificação
+            de segurança em tempo real.
+          </p>
+
+        </div>
+
+      </div>
+
+      <section className="sx-control">
+
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Buscar por sistema, sigla ou serviço..."
+        />
+
+        <div className="sx-filter-row">
+
+          <div className="sx-filters">
+
+            {availableCategories.map(([id,label])=>(
+
+              <button
+                key={id}
+                type="button"
+                aria-pressed={category===id}
+                className={category===id?"active":""}
+                onClick={()=>setCategory(id)}
+              >
+                {label}
+              </button>
+
+            ))}
+
+          </div>
+
+          <button
+            type="button"
+            className={
+              "sx-secondary "+
+              (onlyFavorites?"active":"")
+            }
+            aria-pressed={onlyFavorites}
+            onClick={()=>setOnlyFavorites(value=>!value)}
+          >
+
+            <Star
+              size={16}
+              fill={onlyFavorites?"currentColor":"none"}
+            />
+
+            Favoritos
+
+          </button>
+
+        </div>
+
+      </section>
+
+      <div className="sx-result-header">
+
+        <div>
+          <span className="sx-kicker">
+            SYSTEM DIRECTORY
+          </span>
+          <h2>Portais disponíveis</h2>
+        </div>
+
+        <span className="sx-muted">
+          {filtered.length} resultado(s)
+        </span>
+
+      </div>
+
+      <div className="sx-catalog" ref={parent}>
+
+        {filtered.map(system=>(
+
+          <SystemCard
+            key={system.id}
+            system={system}
+            favorite={favorites.includes(system.id)}
+            onFavorite={toggleFavorite}
+          />
+
+        ))}
+
+      </div>
+
+      {!filtered.length&&(
+
+        <div className="sx-empty">
+
+          <Search size={34}/>
+
+          <h3>Nenhum portal encontrado.</h3>
+
+          <button
+            className="sx-secondary"
+            onClick={()=>{
+              setQuery("");
+              setCategory("Todos");
+              setOnlyFavorites(false);
+            }}
+          >
+            Limpar filtros
+          </button>
+
+        </div>
+
+      )}
+
+    </div>
+
+  );
+}
+
+const emptyShortcut={
+  name:"",
+  url:"",
+  description:""
+};
+
+function Workspace({
+  data,saveCustom,removeCustom,toggleFavorite
+}){
+
+  const [query,setQuery]=useState("");
+  const [editing,setEditing]=useState(null);
+  const [form,setForm]=useState(emptyShortcut);
+  const [open,setOpen]=useState(false);
+  const [error,setError]=useState("");
+  const [customParent]=useAutoAnimate({duration:220});
+  const [favoritesParent]=useAutoAnimate({duration:220});
+  const reduce=useReducedMotion();
+
+  const favoriteSystems=SISTEMAS_GOVERNAMENTAIS
+    .filter(item=>
+      data.favorites.includes(item.id) &&
+      matches(item,query)
+    );
+
+  const customSystems=data.custom.filter(item=>
+    matches(item,query)
+  );
+
+  function begin(item=null){
+
+    setEditing(item?.id??null);
+
+    setForm(item?{
+      name:item.name,
+      url:item.url,
+      description:item.description
+    }:emptyShortcut);
+
+    setError("");
+    setOpen(true);
+  }
+
+  function close(){
+
+    setOpen(false);
+    setEditing(null);
+    setError("");
+    setForm(emptyShortcut);
+  }
+
+  function update(key,value){
+
+    setForm(previous=>({
+      ...previous,[key]:value
+    }));
+
+    setError("");
+  }
+
+  function submit(event){
+
+    event.preventDefault();
+
+    const name=form.name.trim();
+    const url=customUrl(form.url.trim());
+
+    if(!name||name.length>80){
+
+      setError("Informe um nome válido.");
+      return;
+    }
+
+    if(!url){
+
+      setError(
+        "Informe um endereço HTTP ou HTTPS completo, "+
+        "sem credenciais, parâmetros ou tokens."
+      );
+
+      return;
+    }
+
+    if(!editing&&data.custom.length>=100){
+
+      setError("Limite local de 100 atalhos atingido.");
+      return;
+    }
+
+    const id=editing||
+      globalThis.crypto?.randomUUID?.()||
+      Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+
+    const saved=saveCustom({
+      id,
+      name,
+      url:url.href,
+      description:form.description.trim()
+    });
+
+    if(saved){
+      close();
+    }else{
+      setError("Não foi possível salvar neste navegador.");
+    }
+  }
+
+  return (
+
+    <div className="sx-root">
+
+      <Top>
+
+        <Link
+          to="/sistemas?view=official"
+          className="sx-secondary"
+        >
+          <Landmark size={16}/> Portais oficiais
+        </Link>
+
+      </Top>
+
+      <Hero
+        kind="workspace"
+        title="Sua estação de trabalho."
+        description="Reúna os sistemas que você utiliza diariamente e personalize seu ambiente de acesso."
+      />
+
+      <div className="sx-workspace-notice">
+
+        <Monitor size={22}/>
+
+        <div>
+
+          <strong>Seu perfil de navegador.</strong>
+
+          <p>
+            Atalhos e favoritos ficam armazenados
+            neste navegador. Não há sincronização
+            entre computadores.
+            Em computadores compartilhados,
+            outras pessoas com acesso ao mesmo
+            perfil também poderão visualizá-los.
+          </p>
+
+        </div>
+
+      </div>
+
+      <section className="sx-control sx-workspace-controls">
+
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Buscar nos meus sistemas..."
+        />
+
+        <button
+          type="button"
+          className="sx-primary"
+          onClick={()=>begin()}
+        >
+          <Plus size={18}/> Adicionar sistema
+        </button>
+
+      </section>
+
+      <AnimatePresence>
+
+        {open&&(
+
+          <motion.form
+            className="sx-editor"
+            onSubmit={submit}
+            initial={reduce?false:{opacity:0,y:-8}}
+            animate={{opacity:1,y:0}}
+            exit={reduce?{}:{opacity:0,y:-8}}
+          >
+
+            <div className="sx-result-header">
+
+              <div>
+
+                <span className="sx-kicker">
+                  WORKSPACE / CONFIGURATION
+                </span>
+
+                <h2>
+                  {editing?"Editar sistema":"Novo atalho"}
+                </h2>
+
+              </div>
+
+              <button
+                type="button"
+                className="sx-secondary"
+                onClick={close}
+                aria-label="Fechar"
+              >
+                <X size={18}/>
+              </button>
+
+            </div>
+
+            <div className="sx-editor-fields">
+
+              <label>
+                Nome do sistema
+                <input
+                  required
+                  maxLength={80}
+                  value={form.name}
+                  onChange={e=>update("name",e.target.value)}
+                  placeholder="Ex.: IOB, sistema de folha"
+                />
+              </label>
+
+              <label>
+                Endereço de acesso
+                <input
+                  required
+                  type="url"
+                  maxLength={1000}
+                  value={form.url}
+                  onChange={e=>update("url",e.target.value)}
+                  placeholder="https://..."
+                />
+              </label>
+
+            </div>
+
+            <label>
+              Descrição (opcional)
+              <input
+                maxLength={180}
+                value={form.description}
+                onChange={e=>update("description",e.target.value)}
+                placeholder="Finalidade do sistema"
+              />
+            </label>
+
+            <p className="sx-muted">
+              Não inclua senhas, chaves de acesso
+              ou endereços que contenham tokens.
+              Cadastre somente links conhecidos.
+            </p>
+
+            {error&&(
+              <p className="sx-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="sx-editor-actions">
+
+              <button
+                type="button"
+                className="sx-secondary"
+                onClick={close}
+              >
+                Cancelar
+              </button>
+
+              <button
+                className="sx-primary"
+                type="submit"
+              >
+                Salvar sistema
+                <ArrowRight size={17}/>
+              </button>
+
+            </div>
+
+          </motion.form>
+
+        )}
+
+      </AnimatePresence>
+
+      <div className="sx-result-header">
+
+        <div>
+          <span className="sx-kicker">
+            PERSONAL APPLICATIONS
+          </span>
+          <h2>Sistemas cadastrados</h2>
+        </div>
+
+        <span className="sx-muted">
+          {customSystems.length} atalho(s)
+        </span>
+
+      </div>
+
+      <div className="sx-catalog" ref={customParent}>
+
+        {customSystems.map(item=>(
+
+          <article
+            className="sx-card sx-custom-card"
+            key={item.id}
+          >
+
+            <div className="sx-card-top">
+
+              <div className="sx-system-icon">
+                <Monitor size={25}/>
+              </div>
+
+              <div className="sx-custom-actions">
+
+                <button
+                  type="button"
+                  onClick={()=>begin(item)}
+                  aria-label={"Editar "+item.name}
+                >
+                  <Pencil size={16}/>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={()=>{
+
+                    if(window.confirm(
+                      "Remover o atalho "+item.name+"?"
+                    )){
+                      removeCustom(item.id);
+                    }
+
+                  }}
+                  aria-label={"Excluir "+item.name}
+                >
+                  <Trash2 size={16}/>
+                </button>
+
+              </div>
+
+            </div>
+
+            <h3>{item.name}</h3>
+
+            <p>
+              {item.description||"Atalho personalizado"}
+            </p>
+
+            <div className="sx-card-bottom">
+
+              <span className="sx-domain">
+                <Link2 size={14}/>
+                {new URL(item.url).hostname}
+              </span>
+
+              {item.url.startsWith("http:")&&(
+                <span className="sx-http-warning">
+                  <AlertTriangle size={14}/>
+                  HTTP sem criptografia
+                </span>
+              )}
+
+              <a
+                className="sx-open"
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir sistema
+                <ArrowUpRight size={17}/>
+              </a>
+
+            </div>
+
+          </article>
+
+        ))}
+
+      </div>
+
+      {!customSystems.length&&(
+
+        <div className="sx-empty">
+
+          <LayoutGrid size={34}/>
+
+          <h3>
+            {query
+              ?"Nenhum atalho correspondente."
+              :"Sua estação começa aqui."}
+          </h3>
+
+          <p>
+            Adicione os endereços dos softwares
+            que você utiliza no trabalho.
+          </p>
+
+          <button
+            type="button"
+            className="sx-secondary"
+            onClick={()=>begin()}
+          >
+            <Plus size={17}/> Adicionar sistema
+          </button>
+
+        </div>
+
+      )}
+
+      <div className="sx-result-header">
+
+        <div>
+          <span className="sx-kicker">QUICK ACCESS</span>
+          <h2>Portais favoritos</h2>
+        </div>
+
+        <span className="sx-muted">
+          {favoriteSystems.length} favorito(s)
+        </span>
+
+      </div>
+
+      <div className="sx-catalog" ref={favoritesParent}>
+
+        {favoriteSystems.map(system=>(
+
+          <SystemCard
+            key={system.id}
+            system={system}
+            favorite={true}
+            onFavorite={toggleFavorite}
+          />
+
+        ))}
+
+      </div>
+
+      {!favoriteSystems.length&&(
+
+        <div className="sx-empty">
+
+          <Star size={33}/>
+
+          <h3>
+            {query
+              ?"Nenhum favorito correspondente."
+              :"Seus portais mais utilizados."}
+          </h3>
+
+          <p>
+            Marque a estrela dos portais
+            que deseja manter por perto.
+          </p>
+
+          <Link
+            className="sx-secondary"
+            to="/sistemas?view=official"
+          >
+            Explorar portais
+            <ArrowRight size={16}/>
+          </Link>
+
+        </div>
+
+      )}
+
+    </div>
+
+  );
+}
+
+export function SistemasPage(){
+
+  const [params]=useSearchParams();
+  const view=params.get("view")||"entry";
+
+  const [workspace,setWorkspace]=useState(loadWorkspace);
+  const [storageError,setStorageError]=useState("");
+  const reduce=useReducedMotion();
+
+  useEffect(()=>{
+
+    function sync(event){
+
+      if(event.key===STORE){
+        setWorkspace(loadWorkspace());
+      }
+    }
+
+    window.addEventListener("storage",sync);
+
+    return ()=>window.removeEventListener("storage",sync);
+
+  },[]);
+
+  function persist(next){
+
+    try{
+
+      localStorage.setItem(
+        STORE,
+        JSON.stringify(next)
+      );
+
+      setWorkspace(next);
+      setStorageError("");
+
+      return true;
+
+    }catch{
+
+      setStorageError(
+        "O navegador não permitiu salvar suas preferências."
+      );
+
+      return false;
+    }
+  }
+
+  function toggleFavorite(id){
+
+    const favorites=workspace.favorites.includes(id)
+
+      ? workspace.favorites.filter(item=>item!==id)
+      : [...workspace.favorites,id];
+
+    return persist({...workspace,favorites});
+  }
+
+  function saveCustom(item){
+
+    const exists=workspace.custom.some(
+      current=>current.id===item.id
+    );
+
+    if(!exists&&workspace.custom.length>=100){
+      return false;
+    }
+
+    const custom=exists
+
+      ? workspace.custom.map(current=>
+        current.id===item.id?item:current
+      )
+
+      : [...workspace.custom,item];
+
+    return persist({...workspace,custom});
+  }
+
+  function removeCustom(id){
+
+    return persist({
+      ...workspace,
+
+      custom:workspace.custom.filter(
+        item=>item.id!==id
+      )
+    });
+  }
+
+  return (
+
+    <>
+
+      {storageError&&(
+
+        <div
+          className="sx-root"
+          role="alert"
+        >
+          <p className="sx-error">{storageError}</p>
+        </div>
+
+      )}
+
+      <AnimatePresence mode="wait" initial={false}>
+
+        <motion.div
+          key={view}
+          initial={reduce?false:{opacity:0,y:9}}
+          animate={{opacity:1,y:0}}
+          exit={reduce?{}:{opacity:0,y:-7}}
+          transition={{duration:.22}}
+        >
+
+          {view==="official"
+
+            ? <Official
+                favorites={workspace.favorites}
+                toggleFavorite={toggleFavorite}
+              />
+
+            : view==="workspace"
+
+              ? <Workspace
+                  data={workspace}
+                  saveCustom={saveCustom}
+                  removeCustom={removeCustom}
+                  toggleFavorite={toggleFavorite}
+                />
+
+              : <Entry/>
+
+          }
+
+        </motion.div>
+
+      </AnimatePresence>
+
+    </>
+
   );
 }
 

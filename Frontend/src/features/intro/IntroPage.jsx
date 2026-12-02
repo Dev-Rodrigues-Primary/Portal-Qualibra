@@ -208,8 +208,8 @@ const sectors = [
   },
   {
     id:"technology",
-    title:"T.I.",
-    subtitle:"Tecnologia e infraestrutura",
+    title:"Tecnologia & Desenvolvimento",
+    subtitle:"Infraestrutura, engenharia e inovação",
     color:"#059669",
     code:"06 / TECHNOLOGY",
     Icon:Server,
@@ -218,7 +218,7 @@ const sectors = [
     facet:"M55 108 L116 70 L151 136 L55 188 Z",
     headline:"A infraestrutura por trás de cada conquista.",
     description:
-      "Tecnologia como fundamento da produtividade, da continuidade operacional e da evolução digital do Grupo Qualibra.",
+      "Central técnica e espaço de ideias para evoluir os softwares internos.",
     branches:[
       {
         title:"O que é",
@@ -229,7 +229,7 @@ const sectors = [
         text:"A infraestrutura tecnológica compreende conectividade, redes cabeadas e sem fio, equipamentos, estações de trabalho, sistemas corporativos, servidores, armazenamento e segurança da informação. O suporte atua na identificação de incidentes, diagnóstico de problemas, orientação dos usuários e manutenção da continuidade operacional."
       },
       {
-        title:"Acessar ambiente",
+        title:"Tecnologia & Desenvolvimento",
         text:"Explore o ambiente de Tecnologia da Informação e os recursos disponibilizados pelo Portal. Conheça as iniciativas de melhoria tecnológica, automação de processos e desenvolvimento de soluções internas que apoiam a transformação digital da Qualibra.",
         route:"/ti"
       }
