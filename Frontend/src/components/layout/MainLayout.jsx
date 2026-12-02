@@ -1,9 +1,14 @@
+
+import PQPortalBackdrop from "../atmosphere/PortalBackdrop";
+
+// PQ_ATMOSPHERE_V1
+
 import { DepartmentFrame } from './DepartmentFrame';
 import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { AmbientCanvas } from '../common/AmbientCanvas';
+
 import { TermoHomologacaoModal } from '../common/TermoHomologacaoModal';
 import '../../portal-premium.css';
 
@@ -18,8 +23,10 @@ export function MainLayout() {
           home ? 'qp-home' : 'qp-workspace'
         }`
       }
-    >
-      <AmbientCanvas />
+     data-pq-shell="">
+<PQPortalBackdrop/>
+
+      {null}
       <></>
       <TermoHomologacaoModal />
 
