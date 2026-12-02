@@ -1,4 +1,75 @@
-import { QualiFynancePage } from './features/qualifynance/QualiFynancePage';
+
+import * as PQPerfReact from "react";
+
+import {
+  useLocation as pqPerfLocation
+} from "react-router-dom";
+
+// PQ_PERFORMANCE_HUD_V1
+
+const PQPerformanceHUD = PQPerfReact.lazy(
+  () => import("./performance/PerformanceHUD")
+);
+
+function PQPerformanceGate() {
+
+  const location = pqPerfLocation();
+
+  const local = [
+    "localhost",
+    "127.0.0.1"
+  ].includes(window.location.hostname);
+
+  const enabled =
+    local &&
+    location.pathname !== "/estamos-aqui" &&
+    new URLSearchParams(location.search).get("perf") === "1";
+
+  if (!enabled) return null;
+
+  return (
+    <PQPerfReact.Suspense fallback={null}>
+      <PQPerformanceHUD/>
+    </PQPerfReact.Suspense>
+  );
+}
+
+
+import * as PQReact from "react";
+
+// PQ_LAZY_ROUTES_V1
+
+function pqLazyRoute(loader) {
+
+  const Page = PQReact.lazy(loader);
+
+  function RouteComponent(props) {
+
+    return (
+      <PQReact.Suspense fallback={
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            minHeight:140,
+            display:"grid",
+            placeItems:"center",
+            color:"#64748b",
+            fontSize:13
+          }}
+        >
+          Carregando ambiente...
+        </div>
+      }>
+        <Page {...props}/>
+      </PQReact.Suspense>
+    );
+  }
+
+  return RouteComponent;
+}
+
+const QualiFynancePage = pqLazyRoute(() => import("./features/qualifynance/QualiFynancePage").then(module => ({ default: module["QualiFynancePage"] })));
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { PortalProvider } from './context/PortalContext';
@@ -6,35 +77,37 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { MainLayout } from './components/layout/MainLayout';
 
 // Páginas Principais
-import { IntroPage } from './features/intro/IntroPage';
-import { DashboardPage } from './features/dashboard/DashboardPage';
-import { EstamosAquiPage } from './features/estamosAqui/EstamosAquiPage';
-import { EmConstrucaoPage } from './features/construcao/EmConstrucaoPage';
+const IntroPage = pqLazyRoute(() => import("./features/intro/IntroPage").then(module => ({ default: module["IntroPage"] })));
+const DashboardPage = pqLazyRoute(() => import("./features/dashboard/DashboardPage").then(module => ({ default: module["DashboardPage"] })));
+const EstamosAquiPage = pqLazyRoute(() => import("./features/estamosAqui/EstamosAquiPage").then(module => ({ default: module["EstamosAquiPage"] })));
+const EmConstrucaoPage = pqLazyRoute(() => import("./features/construcao/EmConstrucaoPage").then(module => ({ default: module["EmConstrucaoPage"] })));
 
 // Calculadoras
-import { SimuladorReformaPage } from './features/reforma/SimuladorReformaPage';
-import { SimuladorFatorRPage } from './features/fatorR/SimuladorFatorRPage';
-import { SimuladorSimplesPresumidoPage } from './features/simplesPresumido/SimuladorSimplesPresumidoPage';
-import { SimuladorRescisaoPage } from './features/rescisao/SimuladorRescisaoPage';
-import { SimuladorProlaborePage } from './features/prolabore/SimuladorProlaborePage';
-import { ComparadorCltPjPage } from './features/comparadores/ComparadorCltPjPage';
+const SimuladorReformaPage = pqLazyRoute(() => import("./features/reforma/SimuladorReformaPage").then(module => ({ default: module["SimuladorReformaPage"] })));
+const SimuladorFatorRPage = pqLazyRoute(() => import("./features/fatorR/SimuladorFatorRPage").then(module => ({ default: module["SimuladorFatorRPage"] })));
+const SimuladorSimplesPresumidoPage = pqLazyRoute(() => import("./features/simplesPresumido/SimuladorSimplesPresumidoPage").then(module => ({ default: module["SimuladorSimplesPresumidoPage"] })));
+const SimuladorRescisaoPage = pqLazyRoute(() => import("./features/rescisao/SimuladorRescisaoPage").then(module => ({ default: module["SimuladorRescisaoPage"] })));
+const SimuladorProlaborePage = pqLazyRoute(() => import("./features/prolabore/SimuladorProlaborePage").then(module => ({ default: module["SimuladorProlaborePage"] })));
+const ComparadorCltPjPage = pqLazyRoute(() => import("./features/comparadores/ComparadorCltPjPage").then(module => ({ default: module["ComparadorCltPjPage"] })));
 
 // Obrigações, Checklists e Ferramentas
-import { CalendarioFiscalPage } from './features/calendario/CalendarioFiscalPage';
-import { ChecklistsPage } from './features/checklists/ChecklistsPage';
-import { DocumentosPage } from './features/documentos/DocumentosPage';
-import { GeradoresPage } from './features/geradores/GeradoresPage';
-import { DiagnosticosPage } from './features/diagnosticos/DiagnosticosPage';
-import { SistemasPage } from './features/sistemas/SistemasPage';
-import { ConhecimentoPage } from './features/conhecimento/ConhecimentoPage';
-import { TiInfraPage } from './features/ti/TiInfraPage';
-import { EnvioIdeiasPage } from './features/ideias/EnvioIdeiasPage';
+const CalendarioFiscalPage = pqLazyRoute(() => import("./features/calendario/CalendarioFiscalPage").then(module => ({ default: module["CalendarioFiscalPage"] })));
+const ChecklistsPage = pqLazyRoute(() => import("./features/checklists/ChecklistsPage").then(module => ({ default: module["ChecklistsPage"] })));
+const DocumentosPage = pqLazyRoute(() => import("./features/documentos/DocumentosPage").then(module => ({ default: module["DocumentosPage"] })));
+const GeradoresPage = pqLazyRoute(() => import("./features/geradores/GeradoresPage").then(module => ({ default: module["GeradoresPage"] })));
+const DiagnosticosPage = pqLazyRoute(() => import("./features/diagnosticos/DiagnosticosPage").then(module => ({ default: module["DiagnosticosPage"] })));
+const SistemasPage = pqLazyRoute(() => import("./features/sistemas/SistemasPage").then(module => ({ default: module["SistemasPage"] })));
+const ConhecimentoPage = pqLazyRoute(() => import("./features/conhecimento/ConhecimentoPage").then(module => ({ default: module["ConhecimentoPage"] })));
+const TiInfraPage = pqLazyRoute(() => import("./features/ti/TiInfraPage").then(module => ({ default: module["TiInfraPage"] })));
+const EnvioIdeiasPage = pqLazyRoute(() => import("./features/ideias/EnvioIdeiasPage").then(module => ({ default: module["EnvioIdeiasPage"] })));
 
 export function App() {
   return (
     <ErrorBoundary>
       <PortalProvider>
         <BrowserRouter>
+<PQPerformanceGate/>
+
           <Routes>
             <Route path="/" element={<MainLayout />}>
               <Route index element={<IntroPage />} />

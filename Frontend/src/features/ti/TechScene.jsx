@@ -1,5 +1,6 @@
 import React,{useRef} from "react";
-import {Canvas,useFrame} from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import { AdaptiveCanvas as Canvas } from "../../performance/AdaptiveCanvas.jsx";
 import {Float} from "@react-three/drei";
 import {useReducedMotion} from "motion/react";
 
