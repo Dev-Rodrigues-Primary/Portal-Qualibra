@@ -16,7 +16,7 @@ const formUrl="http://portalqualibra.local/estamos-aqui";
 const addresses={
   rh:"b.rodrigues@qualibra.com.br",
   manager1:"jleite@qualibra.com.br",
-  manager2:"jchagas@qualibra.com.br"
+  rh2:"g.henrique@qualibra.com.br"
 };
 
 const eaSchema = {
@@ -106,14 +106,14 @@ function readiness(){
     );
 
     return {
-      juliane:config.juliane===true,
+      rh2:config.rh2===true,
       mobile:config.mobile===true
     };
 
   }catch{
 
     return {
-      juliane:false,
+      rh2:false,
       mobile:false
     };
   }
@@ -351,11 +351,11 @@ router.post(
     
 
     const targets=sector==="rh"
-      ?[addresses.rh]
-      :[
-        addresses.manager1,
-        ...(readiness().juliane?[addresses.manager2]:[])
-      ];
+      ?[
+        addresses.rh,
+        ...(readiness().rh2?[addresses.rh2]:[])
+      ]
+      :[addresses.manager1];
 
     async function deliver(email){
 
