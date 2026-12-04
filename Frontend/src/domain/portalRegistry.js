@@ -88,7 +88,7 @@
   // --- PROCESSOS & CONFORMIDADE ---
   {
     id: 'checklists-hub',
-    title: 'Protocolos & Checklists (POP) de Processos',
+    title: "Protocolos & Listas de Verificação (POP) de Processos",
     category: 'processos',
     subCategory: 'Processos',
     type: 'Checklist',
@@ -124,7 +124,7 @@
     category: 'recursos',
     subCategory: 'Repositório',
     type: 'Modelos',
-    desc: 'Minutas contratuais, procurações e tabelas oficiais para download.',
+    desc: "Minutas contratuais, procurações e tabelas oficiais para baixar.",
     route: '/documentos',
     icon: 'FileText'
   },

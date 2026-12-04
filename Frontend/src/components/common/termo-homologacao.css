@@ -1,0 +1,354 @@
+
+/* TERMO ORIGINAL DE HOMOLOGAÇÃO - RESTAURADO */
+
+.qh-dialog{
+
+  position:fixed;
+  inset:0;
+
+  width:min(672px,calc(100vw - 28px));
+  max-width:none;
+  max-height:calc(100dvh - 28px);
+
+  padding:0;
+  margin:auto;
+
+  color:#0f172a;
+  background:#ffffff;
+
+  border:1px solid #dce3eb;
+  border-radius:24px;
+
+  overflow:hidden;
+
+  box-shadow:0 22px 65px #0f172a35;
+
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+
+.qh-dialog:not([open]){
+  display:none;
+}
+
+.qh-dialog::backdrop{
+  background:#0f172ad6;
+}
+
+.qh-container{
+
+  display:flex;
+  flex-direction:column;
+
+  max-height:calc(100dvh - 30px);
+
+  background:#fff;
+}
+
+.qh-header{
+
+  flex-shrink:0;
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  gap:15px;
+
+  padding:25px 24px;
+
+  background:#f5f7f9;
+
+  border-bottom:1px solid #dce4ec;
+}
+
+.qh-session{
+
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+
+  white-space:nowrap;
+
+  padding:5px 12px;
+
+  color:#92400e;
+  background:#fffbeb;
+
+  border:1px solid #fbbf24;
+  border-radius:999px;
+
+  font:600 10px/1.4 Consolas,monospace;
+  letter-spacing:.04em;
+}
+
+.qh-body{
+
+  flex:1;
+  min-height:0;
+
+  overflow-y:auto;
+  overscroll-behavior:contain;
+
+  padding:30px 32px 32px;
+
+  font-size:12px;
+  line-height:1.45;
+
+  color:#475569;
+}
+
+.qh-heading{
+
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+  margin-bottom:17px;
+}
+
+.qh-heading svg{
+
+  flex:none;
+  color:#059669;
+}
+
+.qh-heading h2{
+
+  margin:0;
+
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:-.045em;
+
+  color:#0f172a;
+}
+
+.qh-introduction{
+
+  margin:0 0 20px;
+  line-height:1.45;
+}
+
+.qh-clause{
+
+  margin-bottom:12px;
+  padding:12px;
+
+  border:1px solid #dbe4ee;
+  border-radius:12px;
+
+  background:#f5f7f9;
+}
+
+.qh-clause:last-child{
+  margin-bottom:0;
+}
+
+.qh-clause h3{
+
+  margin:0 0 5px;
+
+  color:#0f172a;
+
+  font-size:12px;
+  font-weight:750;
+  line-height:1.5;
+}
+
+.qh-clause p{
+  margin:0;
+}
+
+.qh-clause b{
+  font-weight:750;
+}
+
+.qh-warning{
+
+  background:#fffbeb;
+  border-color:#fbbf24;
+
+  color:#78350f;
+}
+
+.qh-warning h3{
+
+  color:#92400e;
+
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.qh-warning svg{
+
+  flex:none;
+  color:#d97706;
+}
+
+.qh-privacy{
+
+  background:#eff6ff;
+  border-color:#bfdbfe;
+
+  color:#1e3a8a;
+}
+
+.qh-privacy h3{
+
+  color:#1e40af;
+
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.qh-privacy svg{
+
+  flex:none;
+  color:#2563eb;
+}
+
+.qh-footer{
+
+  flex-shrink:0;
+
+  padding:24px;
+
+  background:#f6f8fa;
+  border-top:1px solid #dce4ec;
+}
+
+.qh-acknowledgement{
+
+  display:flex;
+  align-items:flex-start;
+
+  gap:12px;
+
+  padding:13px;
+  margin-bottom:15px;
+
+  border:1px solid #dbe4ee;
+  border-radius:12px;
+
+  background:#fff;
+
+  color:#0f172a;
+
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+
+  cursor:pointer;
+}
+
+.qh-acknowledgement input{
+
+  width:19px;
+  height:19px;
+
+  margin-top:2px;
+
+  flex:none;
+
+  accent-color:#0f172a;
+  cursor:pointer;
+}
+
+.qh-confirm{
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  gap:9px;
+
+  width:100%;
+
+  padding:15px;
+
+  border:0;
+  border-radius:13px;
+
+  background:#0f172a;
+  color:#fff;
+
+  font:750 14px/1.5 Inter,"Segoe UI",sans-serif;
+
+  cursor:pointer;
+
+  box-shadow:0 3px 8px #0f172a14;
+
+  transition:background .15s;
+}
+
+.qh-confirm:not(:disabled):hover{
+  background:#23354d;
+}
+
+.qh-confirm:disabled{
+
+  background:#e2e8f0;
+  color:#94a3b8;
+
+  cursor:not-allowed;
+}
+
+.qh-dialog :focus-visible{
+
+  outline:2px solid #2563eb;
+  outline-offset:3px;
+}
+
+@media(max-width:600px){
+
+  .qh-dialog{
+
+    width:calc(100vw - 20px);
+    max-height:calc(100dvh - 20px);
+
+    border-radius:18px;
+  }
+
+  .qh-container{
+    max-height:calc(100dvh - 22px);
+  }
+
+  .qh-header{
+
+    padding:17px;
+
+    flex-wrap:wrap;
+  }
+
+  .qh-body{
+    padding:20px;
+  }
+
+  .qh-heading h2{
+    font-size:17px;
+  }
+
+  .qh-footer{
+    padding:15px;
+  }
+
+  .qh-confirm{
+    font-size:12px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  .qh-dialog *{
+    transition:none!important;
+  }
+}
+
+@media print{
+
+  .qh-dialog{
+    display:none!important;
+  }
+}

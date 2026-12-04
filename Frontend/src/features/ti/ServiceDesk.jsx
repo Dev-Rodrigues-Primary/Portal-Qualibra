@@ -94,7 +94,7 @@ export function TicketEntry(){
       <div className="pq-desk-entry-content">
 
         <span className="pq-desk-eyebrow">
-          SERVICE DESK
+          CENTRAL DE CHAMADOS
         </span>
 
         <h2>Preciso de suporte</h2>
@@ -513,7 +513,7 @@ function PublicDesk({view}){
           <DeskArt/>
 
           <span className="pq-desk-eyebrow">
-            QUALIBRA / SERVICE DESK
+            QUALIBRA / CENTRAL DE CHAMADOS
           </span>
 
           <h1>
@@ -1068,7 +1068,7 @@ function AdminDesk(){
             <DeskArt/>
 
             <span className="pq-desk-eyebrow">
-              SERVICE DESK / OPERAÇÕES
+              CENTRAL DE CHAMADOS / OPERAÇÕES
             </span>
 
             <h1>Organize.<em> Atenda. Resolva.</em></h1>
@@ -1135,7 +1135,7 @@ function AdminDesk(){
         <div>
 
           <span className="pq-desk-eyebrow">
-            QUALIBRA / SERVICE DESK
+            QUALIBRA / CENTRAL DE CHAMADOS
           </span>
 
           <h1>Central de atendimento.</h1>

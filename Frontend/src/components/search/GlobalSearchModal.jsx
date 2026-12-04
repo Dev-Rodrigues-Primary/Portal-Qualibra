@@ -62,7 +62,7 @@ export function GlobalSearchModal() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Pesquisar calculadoras, consultas, checklists, documentos, sistemas..."
+            placeholder="Pesquisar calculadoras, consultas, listas de verificação, documentos, sistemas..."
             className="w-full text-slate-800 placeholder-slate-400 text-sm focus:outline-none"
           />
           {query && (

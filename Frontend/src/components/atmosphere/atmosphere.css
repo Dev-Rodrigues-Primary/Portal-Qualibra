@@ -802,3 +802,264 @@
     }
   }
 }
+
+
+
+
+/* PQ_CONTINUOUS_BACKGROUND_V3 */
+
+/*
+  SUPERFICIE CONTINUA
+
+  Desativar integralmente a camada visual
+  decorativa anterior.
+
+  As cores continuam sendo selecionadas pela
+  rota, mas são aplicadas diretamente ao
+  contêiner principal da página.
+
+  Não há imagem vetorial ou gradiente
+  posicionado sobre a área de conteúdo.
+*/
+
+@media screen{
+
+  html,
+  body,
+  #root{
+
+    min-height:100%;
+
+    margin:0;
+
+    background-color:#f4f6f8;
+  }
+
+  [data-pq-shell]{
+
+    position:relative;
+
+    width:100%;
+
+    min-height:100vh;
+
+    min-height:100dvh;
+
+    background:var(--pq-page-color,#f4f6f8)!important;
+
+    background-image:none!important;
+  }
+
+  /*
+    A camada permanece na árvore apenas para
+    informar qual tema corresponde à rota.
+    Ela não possui mais área de renderização.
+  */
+
+  [data-pq-shell] > .pq-atmosphere{
+
+    display:none!important;
+
+    background:none!important;
+
+    background-image:none!important;
+  }
+
+  [data-pq-shell] > .pq-atmosphere::before,
+  [data-pq-shell] > .pq-atmosphere::after{
+
+    content:none!important;
+
+    display:none!important;
+
+    background:none!important;
+
+    mask-image:none!important;
+  }
+
+  /*
+    Remover grades decorativas legadas.
+  */
+
+  [data-pq-shell]
+  [class*="background-size:24px_24px"]
+  [class*="radial-gradient"]{
+
+    display:none!important;
+  }
+
+  [data-pq-shell]
+  [class*="background-size:24px_24px"][class*="radial-gradient"]{
+
+    display:none!important;
+  }
+
+  /*
+    Paleta suave, uniforme e individual.
+  */
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="prism"]
+  ){
+
+    --pq-page-color:#f5f6fa;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="fiscal"]
+  ){
+
+    --pq-page-color:#faf7f0;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="technology"]
+  ){
+
+    --pq-page-color:#f1f7f3;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="systems"]
+  ){
+
+    --pq-page-color:#f0f6fa;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="operations"]
+  ){
+
+    --pq-page-color:#f6f2fa;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="human"]
+  ){
+
+    --pq-page-color:#fbf5f3;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="accounting"]
+  ){
+
+    --pq-page-color:#f1f5fa;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="finance"]
+  ){
+
+    --pq-page-color:#f1f6f5;
+  }
+
+  [data-pq-shell]:has(
+    > .pq-atmosphere[data-pq-theme="neutral"]
+  ){
+
+    --pq-page-color:#f4f6f8;
+  }
+
+  /*
+    O conteúdo não pode criar um segundo
+    fundo de página dentro do fundo global.
+  */
+
+  [data-pq-shell] > .relative.z-10,
+  [data-pq-shell] > .relative.z-10 > main{
+
+    background:transparent!important;
+    background-image:none!important;
+  }
+
+  [data-pq-shell] :is(
+
+    .op-root,
+    .op-entry,
+    .op-heading,
+
+    .sx-root,
+    .sx-entry,
+    .sx-hero,
+
+    .tech-root,
+    .tech-entry,
+    .tech-noc-hero,
+    .tech-lab-hero,
+
+    .ea-root,
+    .ea-layout,
+
+    .pq-desk
+
+  ){
+
+    background:transparent!important;
+
+    background-image:none!important;
+  }
+
+  [data-pq-shell] :is(
+    .sx-grid-decoration
+  ){
+
+    display:none!important;
+  }
+
+  /*
+    Não aplicar regras sobre elementos
+    canvas, SVG, objetos 3D, formulários,
+    documentos, gráficos ou modais.
+  */
+
+  /*
+    Contraste dos antigos acessos técnicos.
+  */
+
+  [data-pq-shell] .tech-path.tech-path-ops{
+
+    color:#174c38!important;
+  }
+
+  [data-pq-shell] .tech-path.tech-path-ops
+  :is(h2,h3,p,small,span){
+
+    color:#245b46!important;
+  }
+
+  [data-pq-shell] .tech-path.tech-path-ops
+  :is(
+    [class*="kicker"],
+    [class*="icon"],
+    svg
+  ){
+
+    color:#087554!important;
+
+    opacity:1!important;
+  }
+
+  @media(forced-colors:active){
+
+    [data-pq-shell]{
+
+      background:Canvas!important;
+    }
+  }
+}
+
+@media print{
+
+  [data-pq-shell]{
+
+    background:#fff!important;
+    background-image:none!important;
+  }
+
+  .pq-atmosphere{
+
+    display:none!important;
+  }
+}
+

@@ -139,7 +139,7 @@ export function createDocx(title,text){
       bold:true,size:28,color:"65439A"
     }),
 
-    paragraph("OPERATIONS STUDIO | CONTROLE INTERNO",{
+    paragraph("CENTRAL DE PROCESSOS | CONTROLE INTERNO",{
       size:18,color:"81728E"
     }),
 
@@ -265,7 +265,7 @@ export function printDocument(title,text){
   brand.textContent="GRUPO QUALIBRA CONTABILIDADE";
 
   const info=doc.createElement("div");
-  info.textContent="Operations Studio | Documento para conferência";
+  info.textContent="Central de Processos | Documento para conferência";
 
   header.append(brand,info);
 

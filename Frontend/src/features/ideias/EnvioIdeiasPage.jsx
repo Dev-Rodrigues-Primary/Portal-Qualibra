@@ -102,7 +102,7 @@ export function EnvioIdeiasPage(){
       >
         <div>
           <span className="tech-kicker">
-            QUALIBRA / INNOVATION LAB
+            QUALIBRA / ESPAÇO DE INOVAÇÃO
           </span>
 
           <h1>Boas ideias<br/>mudam a rotina.</h1>

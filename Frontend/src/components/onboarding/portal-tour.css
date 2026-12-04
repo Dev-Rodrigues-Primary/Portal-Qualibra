@@ -1,0 +1,889 @@
+/* VISITA GUIADA QUALIBRA 4.0 */
+
+.pqt-stage,
+.pqt-live,
+.pqt-launcher{
+
+  --pqt-ink:#203247;
+  --pqt-muted:#53667b;
+  --pqt-line:#dfe6ec;
+
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  box-sizing:border-box;
+}
+
+.pqt-stage *,
+.pqt-live *{
+  box-sizing:border-box;
+}
+
+.pqt-stage button,
+.pqt-live button{
+  font-family:inherit;
+  cursor:pointer;
+}
+
+.pqt-stage button:disabled,
+.pqt-live button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.pqt-stage button:focus-visible,
+.pqt-live button:focus-visible,
+.pqt-launcher:focus-visible{
+
+  outline:2px solid var(--pqt-accent,#385776);
+  outline-offset:4px;
+}
+
+/* APRESENTAÇÃO IMERSIVA */
+
+.pqt-stage{
+
+  position:fixed;
+  inset:0;
+
+  width:100vw;
+  height:100dvh;
+
+  max-width:none;
+  max-height:none;
+
+  margin:0;
+  padding:0;
+
+  border:0;
+  border-radius:0;
+
+  overflow:auto;
+
+  color:var(--pqt-ink);
+  background:#f8fafb;
+}
+
+.pqt-stage:not([open]){
+  display:none;
+}
+
+.pqt-stage::backdrop{
+  background:#f8fafb;
+}
+
+.pqt-stage-inner{
+
+  max-width:1440px;
+  min-height:100dvh;
+
+  margin:auto;
+
+  padding:35px clamp(25px,6vw,95px);
+
+  display:flex;
+  flex-direction:column;
+}
+
+.pqt-stage-header,
+.pqt-live-header{
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+}
+
+.pqt-brand{
+
+  display:flex;
+  align-items:center;
+  gap:11px;
+
+  color:var(--pqt-accent);
+}
+
+.pqt-brand>span{
+
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.09em;
+}
+
+.pqt-brand small{
+
+  display:block;
+  margin-top:4px;
+
+  color:var(--pqt-muted);
+
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.15em;
+}
+
+.pqt-icon-button{
+
+  display:grid;
+  place-items:center;
+
+  width:40px;
+  height:40px;
+
+  border:0;
+  border-radius:50%;
+
+  background:transparent;
+  color:var(--pqt-muted);
+}
+
+.pqt-icon-button:hover{
+  background:#e9edf1;
+}
+
+.pqt-stage-main{
+
+  flex:1;
+
+  display:grid;
+
+  grid-template-columns:
+    minmax(0,1.1fr)
+    minmax(280px,.9fr);
+
+  align-items:center;
+
+  gap:clamp(30px,7vw,100px);
+
+  padding:45px 0;
+
+  animation:pqt-reveal .28s ease-out;
+}
+
+.pqt-kicker{
+
+  display:block;
+
+  margin-bottom:15px;
+
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.16em;
+  line-height:1.6;
+
+  color:var(--pqt-accent);
+}
+
+.pqt-stage h1,
+.pqt-live h1{
+
+  margin:0 0 22px;
+
+  color:var(--pqt-ink);
+
+  font-weight:780;
+  line-height:1.08;
+  letter-spacing:-.055em;
+}
+
+.pqt-stage h1{
+
+  font-size:clamp(42px,5.2vw,76px);
+}
+
+.pqt-stage p,
+.pqt-live p{
+
+  margin:0;
+
+  color:var(--pqt-muted);
+  line-height:1.8;
+}
+
+.pqt-stage-copy>p{
+
+  font-size:clamp(16px,1.5vw,19px);
+  max-width:60ch;
+}
+
+.pqt-tip{
+
+  border-left:2px solid var(--pqt-accent);
+
+  padding:4px 0 4px 18px;
+  margin:25px 0;
+}
+
+.pqt-tip strong{
+
+  display:block;
+
+  margin-bottom:7px;
+
+  font-size:13px;
+  font-weight:700;
+
+  color:var(--pqt-accent);
+}
+
+.pqt-stage .pqt-tip p{
+  font-size:14px;
+}
+
+.pqt-artwork{
+
+  position:relative;
+
+  width:100%;
+  max-width:460px;
+
+  margin:auto;
+
+  color:var(--art-color);
+}
+
+.pqt-artwork svg{
+
+  display:block;
+  width:100%;
+}
+
+.pqt-art-icon{
+
+  position:absolute;
+  top:28%;
+  left:52%;
+
+  display:grid;
+  place-items:center;
+
+  width:30%;
+  aspect-ratio:1;
+
+  border-radius:50%;
+
+  background:#fff;
+
+  box-shadow:0 12px 30px #20324710;
+}
+
+.pqt-art-icon svg{
+  width:46%;
+}
+
+.pqt-private-note,
+.pqt-welcome-meta{
+
+  display:flex;
+  align-items:center;
+
+  gap:11px;
+
+  margin-top:26px;
+
+  color:var(--pqt-accent);
+
+  font-size:12px;
+  line-height:1.7;
+}
+
+.pqt-private-note svg,
+.pqt-welcome-meta svg{
+  flex:none;
+}
+
+.pqt-stage-footer{
+
+  padding-top:24px;
+
+  border-top:1px solid var(--pqt-line);
+}
+
+.pqt-stage-buttons{
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+
+  gap:15px;
+  margin-top:20px;
+}
+
+.pqt-stage-buttons .pqt-actions{
+  flex:1;
+}
+
+.pqt-primary{
+
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+
+  min-height:46px;
+
+  padding:13px 23px;
+
+  border:0;
+  border-radius:999px;
+
+  background:var(--pqt-accent);
+  color:#fff;
+
+  font-size:13px;
+  font-weight:700;
+
+  transition:filter .15s;
+}
+
+.pqt-primary:not(:disabled):hover{
+  filter:brightness(.9);
+}
+
+.pqt-back,
+.pqt-text{
+
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+
+  padding:12px 0;
+
+  background:transparent;
+  border:0;
+
+  color:var(--pqt-muted);
+
+  font-size:12px;
+}
+
+.pqt-text:hover{
+  text-decoration:underline;
+}
+
+.pqt-actions{
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  gap:12px;
+}
+
+.pqt-progress-text{
+
+  display:flex;
+  justify-content:space-between;
+
+  gap:10px;
+
+  font-size:11px;
+
+  color:var(--pqt-muted);
+}
+
+.pqt-progress-text strong{
+  color:var(--pqt-accent);
+}
+
+.pqt-progress{
+
+  height:4px;
+
+  margin-top:10px;
+
+  overflow:hidden;
+
+  border-radius:999px;
+  background:#e1e7ec;
+}
+
+.pqt-progress i{
+
+  display:block;
+
+  height:100%;
+
+  background:var(--pqt-accent);
+  border-radius:inherit;
+
+  transition:width .2s;
+}
+
+.pqt-ack{
+
+  display:flex;
+  align-items:flex-start;
+
+  gap:14px;
+
+  margin-top:25px;
+  padding:20px 0;
+
+  border-block:1px solid var(--pqt-line);
+
+  font-size:14px;
+  line-height:1.7;
+
+  color:var(--pqt-ink);
+  cursor:pointer;
+}
+
+.pqt-ack input{
+
+  flex:none;
+
+  width:20px;
+  height:20px;
+
+  margin-top:3px;
+
+  accent-color:var(--pqt-accent);
+}
+
+/* PAINEL LATERAL INTEGRADO */
+
+.pqt-live{
+
+  position:fixed;
+  top:0;
+  bottom:0;
+  right:0;
+
+  z-index:80;
+
+  display:flex;
+  flex-direction:column;
+
+  width:360px;
+
+  background:#fff;
+  color:var(--pqt-ink);
+
+  border-left:1px solid var(--pqt-line);
+}
+
+.pqt-live-left{
+
+  left:0;
+  right:auto;
+
+  border-left:0;
+  border-right:1px solid var(--pqt-line);
+}
+
+/*
+  Reservar espaço durante a visita.
+  A regra desaparece quando o painel é fechado.
+
+  O portal permanece navegável.
+*/
+
+@media(min-width:1000px){
+
+  body:has(.pqt-live-right):not(:has(dialog[open])) #root{
+
+    width:calc(100% - 360px)!important;
+    max-width:none!important;
+
+    margin-left:0!important;
+    margin-right:360px!important;
+  }
+
+  body:has(.pqt-live-left):not(:has(dialog[open])) #root{
+
+    width:calc(100% - 360px)!important;
+    max-width:none!important;
+
+    margin-right:0!important;
+    margin-left:360px!important;
+  }
+}
+
+.pqt-live-header{
+
+  flex:none;
+
+  padding:22px;
+}
+
+.pqt-live>.pqt-progress-wrap{
+
+  flex:none;
+
+  margin:6px 22px 18px;
+}
+
+.pqt-menu-toggle{
+
+  flex:none;
+
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  margin:0 22px;
+  padding:16px 0;
+
+  border:0;
+  border-block:1px solid var(--pqt-line);
+
+  color:var(--pqt-accent);
+  background:transparent;
+
+  font-size:12px;
+  font-weight:700;
+}
+
+.pqt-live-content{
+
+  flex:1;
+  min-height:0;
+
+  overflow:auto;
+  overscroll-behavior:contain;
+
+  padding:27px 22px;
+
+  scrollbar-width:thin;
+
+  animation:pqt-reveal .2s ease-out;
+}
+
+.pqt-live h1{
+  font-size:30px;
+}
+
+.pqt-live p{
+  font-size:13px;
+}
+
+.pqt-live .pqt-tip{
+  margin:22px 0;
+}
+
+.pqt-live .pqt-tip p{
+  font-size:12px;
+}
+
+.pqt-live .pqt-ack{
+  font-size:12px;
+}
+
+.pqt-live-footer{
+
+  flex:none;
+
+  padding:19px 22px;
+
+  border-top:1px solid var(--pqt-line);
+  background:#fff;
+}
+
+.pqt-live-footer>.pqt-text{
+  font-size:11px;
+}
+
+.pqt-switch{
+
+  display:block;
+
+  font-size:10px!important;
+}
+
+.pqt-context{
+
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+
+  padding:18px 0;
+
+  border-top:1px solid var(--pqt-line);
+
+  color:var(--pqt-accent);
+}
+
+.pqt-context svg{
+  flex:none;
+}
+
+.pqt-context strong{
+
+  display:block;
+
+  font-size:12px;
+
+  margin-bottom:7px;
+}
+
+.pqt-context p{
+  font-size:12px;
+}
+
+.pqt-context .pqt-text{
+
+  color:var(--pqt-accent);
+  font-weight:700;
+}
+
+[data-pqt-target="true"]{
+
+  outline:2px solid #7096b5!important;
+  outline-offset:5px;
+
+  scroll-margin-top:100px;
+}
+
+/* ROTEIRO */
+
+.pqt-chapters>section{
+
+  border-bottom:1px solid var(--pqt-line);
+}
+
+.pqt-chapter-row{
+
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+  width:100%;
+
+  padding:16px 0;
+
+  border:0;
+  background:transparent;
+
+  color:var(--pqt-ink);
+
+  text-align:left;
+}
+
+.pqt-chapter-row>span:nth-child(2){
+  flex:1;
+}
+
+.pqt-chapter-number{
+
+  width:32px;
+
+  color:var(--pqt-accent);
+
+  font-size:13px;
+  font-weight:750;
+}
+
+.pqt-chapter-row strong{
+
+  display:block;
+
+  font-size:13px;
+}
+
+.pqt-chapter-row small{
+
+  display:block;
+  margin-top:5px;
+
+  font-size:10px;
+  color:var(--pqt-muted);
+}
+
+.pqt-chapter-items{
+
+  padding:0 0 15px 20px;
+}
+
+.pqt-chapter-items button{
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  width:100%;
+
+  text-align:left;
+  line-height:1.5;
+
+  padding:11px;
+
+  border:0;
+  border-left:1px solid var(--pqt-line);
+
+  background:transparent;
+
+  color:var(--pqt-muted);
+  font-size:11px;
+}
+
+.pqt-chapter-items button[aria-current="step"]{
+
+  border-left:3px solid var(--pqt-accent);
+
+  color:var(--pqt-accent);
+  font-weight:700;
+}
+
+/* ACESSO PERMANENTE */
+
+.pqt-launcher{
+
+  position:fixed;
+
+  right:20px;
+  bottom:20px;
+
+  z-index:80;
+
+  display:flex;
+  align-items:center;
+  gap:10px;
+
+  padding:13px 20px;
+
+  color:#385776;
+  background:#fff;
+
+  border:1px solid #dfe6ec;
+  border-radius:999px;
+
+  box-shadow:0 5px 20px #2032470d;
+
+  font-size:12px;
+  font-weight:700;
+
+  cursor:pointer;
+}
+
+/*
+  O termo original de homologação permanece
+  prioritário sobre a visita guiada.
+*/
+
+body:has(dialog[open]:not(.pqt-stage))
+:is(.pqt-live,.pqt-launcher){
+
+  display:none!important;
+}
+
+body:has(dialog[open]:not(.pqt-stage))
+[data-pqt-target="true"]{
+
+  outline:none!important;
+}
+
+@keyframes pqt-reveal{
+
+  from{
+    opacity:0;
+    transform:translateY(5px);
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@media(max-width:999px){
+
+  .pqt-live,
+  .pqt-live-left{
+
+    top:auto;
+    left:0;
+    right:0;
+    bottom:0;
+
+    width:100%;
+    max-height:48dvh;
+
+    border:0;
+    border-top:1px solid var(--pqt-line);
+
+    border-radius:20px 20px 0 0;
+  }
+
+  body:has(.pqt-live):not(:has(dialog[open])) #root{
+    padding-bottom:48dvh;
+  }
+
+  .pqt-live-header{
+    padding:12px 20px;
+  }
+
+  .pqt-live-content{
+    padding:18px 20px;
+  }
+
+  .pqt-live-footer{
+    padding:12px 20px;
+  }
+
+  .pqt-live h1{
+    font-size:24px;
+    margin-bottom:12px;
+  }
+
+  .pqt-switch{
+    display:none;
+  }
+}
+
+@media(max-width:700px){
+
+  .pqt-stage-inner{
+    padding:20px;
+  }
+
+  .pqt-stage-main{
+
+    grid-template-columns:1fr;
+
+    gap:25px;
+    padding:30px 0;
+  }
+
+  .pqt-stage h1{
+    font-size:40px;
+  }
+
+  .pqt-artwork{
+    max-width:210px;
+  }
+
+  .pqt-stage-buttons{
+
+    align-items:stretch;
+    flex-direction:column;
+  }
+
+  .pqt-stage-buttons>.pqt-primary{
+    width:100%;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  .pqt-stage *,
+  .pqt-live *{
+
+    animation:none!important;
+    transition:none!important;
+  }
+}
+
+@media print{
+
+  .pqt-stage,
+  .pqt-live,
+  .pqt-launcher{
+
+    display:none!important;
+  }
+
+  [data-pqt-target="true"]{
+
+    outline:none!important;
+  }
+}

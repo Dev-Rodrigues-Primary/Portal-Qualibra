@@ -112,7 +112,7 @@ function Entry(){
       <div className="tech-entry-heading">
 
         <span className="tech-kicker tech-reveal">
-          QUALIBRA / TECHNOLOGY
+          QUALIBRA / TECNOLOGIA
         </span>
 
         <h1 className="tech-reveal">
@@ -136,7 +136,7 @@ function Entry(){
         >
 
           <span className="tech-kicker">
-            01 / ENGINEERING
+            01 / ENGENHARIA
           </span>
 
           <div className="tech-path-icon">
@@ -167,7 +167,7 @@ function Entry(){
         >
 
           <span className="tech-kicker">
-            02 / INNOVATION
+            02 / INOVAÇÃO
           </span>
 
           <div className="tech-path-icon">
@@ -532,7 +532,7 @@ function Operations(){
       <div className="tech-toolbar">
 
         <Link to="/ti" className="tech-back">
-          <ArrowLeft size={16}/> Technology Hub
+          <ArrowLeft size={16}/> Central de Tecnologia
         </Link>
 
         <button className="tech-secondary" onClick={logout}>
@@ -546,13 +546,13 @@ function Operations(){
         <div>
 
           <span className="tech-kicker">
-            QUALIBRA / NETWORK OPERATIONS CENTER
+            QUALIBRA / CENTRAL DE OPERAÇÕES DE REDE
           </span>
 
-          <h1>Infrastructure<br/>Command Center</h1>
+          <h1>Infraestrutura<br/>Command Center</h1>
 
           <p>
-            Observabilidade do Portal · Backend Docker
+            Observabilidade do Portal · Servidor de Aplicação Docker
           </p>
 
           <div className="tech-noc-status">
@@ -698,7 +698,7 @@ function Operations(){
 
               <Metric
                 icon={Clock}
-                label="UPTIME"
+                label="TEMPO EM OPERAÇÃO"
                 value={
                   data.uptime==null?"—":
                   Math.floor(data.uptime/3600)+"h "+
@@ -801,7 +801,7 @@ function Operations(){
                   <span className="tech-kicker">
                     PRODUCT DEVELOPMENT
                   </span>
-                  <h2>Innovation Inbox</h2>
+                  <h2>Caixa de Sugestões</h2>
                   <p className="tech-muted">
                     {totalIdeas} sugestões registradas
                   </p>
@@ -882,7 +882,7 @@ function Operations(){
 
                 <p>
                   CPU física, discos, temperatura, hardware,
-                  serviços do sistema e logs do host:
+                  serviços do sistema e registros do host:
                   não monitorados nesta fase.
                 </p>
 

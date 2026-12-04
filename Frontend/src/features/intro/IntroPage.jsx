@@ -120,7 +120,7 @@ const sectors = [
   {
     id:"processes",
     title:"Processos",
-    subtitle:"POPs e checklists",
+    subtitle:"POPs e listas de verificação",
     color:"#9333ea",
     code:"03 / OPERATIONS",
     Icon:CheckSquare,
@@ -141,7 +141,7 @@ const sectors = [
         route:"/documentos"
       },
       {
-        title:"Acessar checklists",
+        title:"Acessar listas de verificação",
         text:"Explore os procedimentos e checklists disponíveis para orientar a execução das atividades. Acompanhe etapas, consulte orientações e utilize os recursos existentes como instrumentos de controle e qualidade operacional.",
         route:"/checklists"
       }

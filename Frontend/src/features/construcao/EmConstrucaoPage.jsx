@@ -62,7 +62,7 @@ export function EmConstrucaoPage() {
             <div className="h-full bg-gradient-to-r from-amber-500 to-indigo-600 rounded-full w-4/5 animate-pulse" />
           </div>
           <span className="text-[10px] text-slate-400 block pt-0.5">
-            Os módulos operacionais homologados continuam 100% disponíveis no Dashboard.
+            Os módulos operacionais homologados continuam 100% disponíveis no Painel Geral.
           </span>
         </div>
 

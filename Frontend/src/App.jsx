@@ -1,3 +1,6 @@
+import PQTermoHomologacao from "./components/common/TermoHomologacaoModal";
+import PQPortalTour from "./components/onboarding/PortalTour";
+// PQ_GUIDED_EXPERIENCE_V1
 
 import * as PQPerfReact from "react";
 
@@ -106,6 +109,10 @@ export function App() {
     <ErrorBoundary>
       <PortalProvider>
         <BrowserRouter>
+<PQTermoHomologacao/>
+
+          <PQPortalTour/>
+
 <PQPerformanceGate/>
 
           <Routes>

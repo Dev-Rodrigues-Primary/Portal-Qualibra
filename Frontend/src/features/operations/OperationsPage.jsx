@@ -42,8 +42,8 @@ import "./operations.css";
 const links=[
   ["run","Executar processos",Workflow,"Procedimentos e execução de rotinas","/checklists?view=run"],
   ["library","Central de documentos",Files,"Modelos pesquisáveis e personalizáveis","/documentos"],
-  ["studio","Document Studio",FileText,"Preencher, editar e emitir documentos","/geradores"],
-  ["knowledge","Knowledge Base",BookOpen,"Manuais e instruções de trabalho","/conhecimento"],
+  ["studio","Editor de Documentos",FileText,"Preencher, editar e emitir documentos","/geradores"],
+  ["knowledge","Base de Conhecimento",BookOpen,"Manuais e instruções de trabalho","/conhecimento"],
   ["planner","Agenda operacional",CalendarDays,"Prazos internos e referências fiscais","/obrigacoes"],
   ["history","Histórico operacional",Archive,"Consultar e retomar execuções","/checklists?view=history"]
 ];
@@ -138,7 +138,7 @@ function Entry(){
 
       <div className="op-top op-reveal">
         <Link to="/">← Portal Qualibra</Link>
-        <span className="op-kicker">OPERATIONAL EXCELLENCE</span>
+        <span className="op-kicker">EXCELÊNCIA OPERACIONAL</span>
       </div>
 
       <OperationsScene/>
@@ -146,7 +146,7 @@ function Entry(){
       <div className="op-entry-copy">
 
         <span className="op-kicker op-reveal">
-          QUALIBRA / OPERATIONS STUDIO
+          QUALIBRA / CENTRAL DE PROCESSOS
         </span>
 
         <h1 className="op-reveal">
@@ -289,7 +289,7 @@ function RunEditor({run,setRun,save,notify}){
 
       <aside className="op-panel op-run-context">
 
-        <span className="op-kicker">WORKFLOW / CONTEXTO</span>
+        <span className="op-kicker">FLUXO DE TRABALHO / CONTEXTO</span>
         <h2>{run.routineName}</h2>
 
         <label>
@@ -371,7 +371,7 @@ function RunEditor({run,setRun,save,notify}){
 
         <div className="op-section-head">
           <div>
-            <span className="op-kicker">EXECUTION FLOW</span>
+            <span className="op-kicker">FLUXO DE EXECUÇÃO</span>
             <h2>Etapas do procedimento</h2>
           </div>
 
@@ -593,7 +593,7 @@ function Processes({store,run,setRun,save,commit,notify}){
   return <>
 
     <Heading
-      eyebrow="OPERATIONS / PROCESS ENGINE"
+      eyebrow="PROCESSOS / EXECUÇÃO DE PROCESSOS"
       title="Execute com método."
       description="Selecione um procedimento, acompanhe as etapas e documente a execução."
       icon={Workflow}
@@ -769,7 +769,7 @@ function Documents({store,choose,commit,notify}){
   return <>
 
     <Heading
-      eyebrow="OPERATIONS / DOCUMENT VAULT"
+      eyebrow="PROCESSOS / BIBLIOTECA DE DOCUMENTOS"
       title="Documentação organizada."
       description="Consulte modelos, preencha campos e prepare documentos para revisão."
       icon={Files}
@@ -981,7 +981,7 @@ function Studio({selected,store,notify}){
   return <>
 
     <Heading
-      eyebrow="OPERATIONS / DOCUMENT STUDIO"
+      eyebrow="PROCESSOS / EDITOR DE DOCUMENTOS"
       title="Crie com precisão."
       description="Preencha os campos e confira o resultado antes de exportar."
       icon={FileText}
@@ -991,7 +991,7 @@ function Studio({selected,store,notify}){
 
       <section className="op-panel">
 
-        <span className="op-kicker">DOCUMENT CONFIGURATION</span>
+        <span className="op-kicker">CONFIGURAÇÃO DO DOCUMENTO</span>
 
         <label>
           Modelo
@@ -1092,7 +1092,7 @@ function Studio({selected,store,notify}){
 
           <header>
             <span>GRUPO QUALIBRA</span>
-            <small>CONTABILIDADE · OPERATIONS STUDIO</small>
+            <small>CONTABILIDADE · CENTRAL DE PROCESSOS</small>
           </header>
 
           <div className="op-paper-label">
@@ -1160,7 +1160,7 @@ function Knowledge(){
   return <>
 
     <Heading
-      eyebrow="OPERATIONS / KNOWLEDGE BASE"
+      eyebrow="PROCESSOS / BASE DE CONHECIMENTO"
       title="Conhecimento que evolui."
       description="Consulte instruções de trabalho e orientações operacionais."
       icon={BookOpen}
@@ -1287,7 +1287,7 @@ function Planner({store,openRun}){
   return <>
 
     <Heading
-      eyebrow="OPERATIONS / PLANNER"
+      eyebrow="PROCESSOS / PLANEJAMENTO"
       title="Planeje suas entregas."
       description="Organize prazos internos das execuções e consulte o calendário de referência."
       icon={CalendarDays}
@@ -1513,7 +1513,7 @@ function History({store,openRun,commit,notify}){
   return <>
 
     <Heading
-      eyebrow="OPERATIONS / EXECUTION ARCHIVE"
+      eyebrow="PROCESSOS / HISTÓRICO DE EXECUÇÕES"
       title="Histórico de trabalho."
       description="Consulte suas execuções e retome procedimentos em andamento."
       icon={Archive}
@@ -1790,7 +1790,7 @@ export function OperationsPage({mode="entry"}){
     <div className="op-root">
 
       <div className="op-top">
-        <Link to="/checklists">← Operations Studio</Link>
+        <Link to="/checklists">← Central de Processos</Link>
 
         <span className="op-kicker">
           <Lock size={12}/> CONTROLE LOCAL

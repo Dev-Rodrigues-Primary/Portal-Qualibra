@@ -319,7 +319,7 @@ function Entry(){
 
         <span className="sx-kicker">
           <span className="sx-dot"/>
-          WORKSPACE / ACCESS
+          ÁREA DE TRABALHO / ACCESS
         </span>
 
       </div>
@@ -331,7 +331,7 @@ function Entry(){
       <div className="sx-heading">
 
         <span className="sx-kicker sx-reveal">
-          QUALIBRA / ACCESS HUB
+          QUALIBRA / CENTRAL DE SISTEMAS
         </span>
 
         <h1 className="sx-reveal">
@@ -382,7 +382,7 @@ function Entry(){
         >
 
           <span className="sx-kicker">
-            02 / PERSONAL WORKSPACE
+            02 / PERSONAL ÁREA DE TRABALHO
           </span>
 
           <div className="sx-path-icon">
@@ -423,7 +423,7 @@ function Top({children}){
     <div className="sx-top">
 
       <Link to="/sistemas" className="sx-back">
-        <ArrowLeft size={17}/> Access Hub
+        <ArrowLeft size={17}/> Central de Sistemas
       </Link>
 
       {children}
@@ -444,7 +444,7 @@ function Hero({kind,title,description}){
         <span className="sx-kicker">
           QUALIBRA / {kind==="official"
             ?"GOVERNMENT ACCESS"
-            :"MY WORKSPACE"}
+            :"MY ÁREA DE TRABALHO"}
         </span>
 
         <h1>{title}</h1>
@@ -955,7 +955,7 @@ function Workspace({
               <div>
 
                 <span className="sx-kicker">
-                  WORKSPACE / CONFIGURATION
+                  ÁREA DE TRABALHO / CONFIGURATION
                 </span>
 
                 <h2>
@@ -1180,7 +1180,7 @@ function Workspace({
       <div className="sx-result-header">
 
         <div>
-          <span className="sx-kicker">QUICK ACCESS</span>
+          <span className="sx-kicker">ACESSO RÁPIDO</span>
           <h2>Portais favoritos</h2>
         </div>
 

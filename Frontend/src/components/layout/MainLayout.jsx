@@ -28,7 +28,7 @@ export function MainLayout() {
 
       {null}
       <></>
-      <TermoHomologacaoModal />
+      {null}
 
       <div
         className="qp-shell-background"

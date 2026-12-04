@@ -171,7 +171,7 @@ function LoginScreen({onLogin,busy,error}) {
           transition={{duration:0.7}}
         >
           <div className="qfp-login-eyebrow">
-            QUALIBRA / FINANCIAL WORKSPACE
+            QUALIBRA / FINANCIAL ÁREA DE TRABALHO
           </div>
 
           <h1>
