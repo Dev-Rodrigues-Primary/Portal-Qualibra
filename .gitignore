@@ -10,3 +10,7 @@ DEPLOY_UBUNTU/
 
 /Backend/data/technology-access.json
 /Backend/data/technology-ideas.jsonl
+
+Backend/data/technology-tickets.json
+
+Backend/data/technology-tickets.tmp

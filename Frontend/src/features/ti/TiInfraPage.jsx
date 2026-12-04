@@ -1,3 +1,11 @@
+
+import {
+  TicketBridge as PQTicketBridge,
+  TicketEntry as PQTicketEntry
+} from "./ServiceDesk";
+
+// PQ_SERVICE_DESK_V1
+
 import React,{
   useEffect,useRef,useState,useMemo
 } from "react";
@@ -181,6 +189,8 @@ function Entry(){
           <small>Aberto aos colaboradores</small>
 
         </Link>
+<PQTicketEntry/>
+
 
       </div>
 
@@ -926,7 +936,7 @@ function Operations(){
   );
 }
 
-export function TiInfraPage(){
+export function TiInfraContent(){
 
   const [params]=useSearchParams();
   const view=params.get("view");
@@ -939,3 +949,13 @@ export function TiInfraPage(){
 
 export {TiInfraPage as TIInfraPage};
 export default TiInfraPage;
+
+export function TiInfraPage(){
+
+  return (
+    <PQTicketBridge
+      Legacy={TiInfraContent}
+      inlineEntry={true}
+    />
+  );
+}

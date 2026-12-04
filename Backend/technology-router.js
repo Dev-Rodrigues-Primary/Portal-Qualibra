@@ -1,3 +1,4 @@
+import {createTicketRouter} from "./technology-tickets.js";
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
@@ -260,7 +261,11 @@ databaseTimer.unref();
 
 checkDatabase();
 
-router.get("/snapshot",requireAdmin,(req,res)=>{
+
+    // PQ_SERVICE_DESK_ROUTER_V1
+    router.use("/tickets",createTicketRouter(requireAdmin));
+
+    router.get("/snapshot",requireAdmin,(req,res)=>{
 
   const memory=process.memoryUsage();
 

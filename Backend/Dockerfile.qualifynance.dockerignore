@@ -5,3 +5,6 @@ dist
 *.log
 coverage
 data
+data/technology-tickets.json
+
+data/technology-tickets.tmp
