@@ -1,3 +1,4 @@
+import { TiAccessPage } from "./components/common/ModuleAccessLanding";
 import PQTermoHomologacao from "./components/common/TermoHomologacaoModal";
 import PQPortalTour from "./components/onboarding/PortalTour";
 // PQ_GUIDED_EXPERIENCE_V1
@@ -139,7 +140,7 @@ export function App() {
               <Route path="diagnosticos" element={<DiagnosticosPage />} />
               <Route path="sistemas" element={<SistemasPage />} />
               <Route path="conhecimento" element={<ConhecimentoPage />} />
-              <Route path="ti" element={<TiInfraPage />} />
+              <Route path="ti" element={<TiAccessPage><TiInfraPage /></TiAccessPage>} />
 
               {/* Envio de Ideias */}
               <Route path="ideias" element={<EnvioIdeiasPage />} />

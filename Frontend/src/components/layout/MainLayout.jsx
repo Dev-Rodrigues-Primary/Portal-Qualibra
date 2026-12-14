@@ -1,3 +1,5 @@
+import { UnifiedDepartmentFrame } from "./UnifiedDepartmentFrame";
+import { TechnologyFrame } from "../common/ModuleAccessLanding";
 
 import PQPortalBackdrop from "../atmosphere/PortalBackdrop";
 
@@ -16,6 +18,48 @@ export function MainLayout() {
   const location = useLocation();
   const home = location.pathname === '/';
 
+  /* PQ_UNIFIED_LAYOUT_V1 */
+
+  const technology =
+    location.pathname === "/ti" ||
+    location.pathname === "/ideias";
+
+  const special =
+    home
+      ? "prism"
+      : location.pathname === "/qualifynance"
+        ? "finance"
+        : location.pathname === "/estamos-aqui"
+          ? "confidential"
+          : undefined;
+
+  if (!special && !technology) {
+
+    return (
+
+      <UnifiedDepartmentFrame>
+
+        <DepartmentFrame>
+          <Outlet />
+        </DepartmentFrame>
+
+      </UnifiedDepartmentFrame>
+
+    );
+  }
+
+  /* PQ_TECH_SHELL_V4 */
+  if (
+    location.pathname === "/ti" ||
+    location.pathname === "/ideias"
+  ) {
+    return (
+      <TechnologyFrame>
+        <Outlet />
+      </TechnologyFrame>
+    );
+  }
+
   return (
     <div
       className={
@@ -23,7 +67,7 @@ export function MainLayout() {
           home ? 'qp-home' : 'qp-workspace'
         }`
       }
-     data-pq-shell="">
+     data-pq-shell="" data-pq-special={special}>
 <PQPortalBackdrop/>
 
       {null}

@@ -1,0 +1,860 @@
+/* PQ_UNIFIED_DESIGN_SYSTEM */
+
+@media screen {
+
+  .pq-access-screen.pq-unified-shell {
+
+    --pq-accent:var(--pq-department-strong);
+
+    --pq-green:color-mix(
+      in srgb,
+      var(--pq-department-strong) 42%,
+      #18282b
+    );
+
+    --pq-text:#253239;
+    --pq-muted:#627079;
+
+    --pq-line:color-mix(
+      in srgb,
+      var(--pq-department) 15%,
+      #dce3e5
+    );
+
+    --pq-soft:color-mix(
+      in srgb,
+      var(--pq-department) 10%,
+      #ffffff
+    );
+
+    --pq-bg:#f5f7f8;
+
+    --pq-border:var(--pq-line);
+
+    background:var(--pq-bg);
+
+    min-height:100svh;
+    isolation:isolate;
+  }
+
+  /* FULL-BLEED ATMOSPHERE */
+
+  .pq-access-screen.pq-unified-shell .pq-access-content {
+
+    background:
+
+      radial-gradient(
+        ellipse 75vw 620px at 0% 0%,
+        color-mix(
+          in srgb,
+          var(--pq-department) 9%,
+          transparent
+        ),
+        transparent 100%
+      ),
+
+      radial-gradient(
+        ellipse 65vw 720px at 100% 100%,
+        color-mix(
+          in srgb,
+          var(--pq-department) 8%,
+          transparent
+        ),
+        transparent 100%
+      ),
+
+      var(--pq-bg);
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-content::before {
+
+    background:
+
+      radial-gradient(
+        ellipse 460px 360px
+        at var(--pq-pointer-x) var(--pq-pointer-y),
+
+        color-mix(
+          in srgb,
+          var(--pq-department) 11%,
+          transparent
+        ),
+
+        transparent 100%
+      );
+
+    pointer-events:none;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-grid-bg {
+
+    background-image:
+
+      linear-gradient(
+        color-mix(
+          in srgb,
+          var(--pq-department) 6%,
+          transparent
+        ) 1px,
+        transparent 1px
+      ),
+
+      linear-gradient(
+        90deg,
+        color-mix(
+          in srgb,
+          var(--pq-department) 6%,
+          transparent
+        ) 1px,
+        transparent 1px
+      );
+
+    background-size:32px 32px;
+
+    mask-image:
+      radial-gradient(
+        ellipse at 83% 12%,
+        #000,
+        transparent 75%
+      );
+  }
+
+  /* Preserve the department context, but remove
+     the nested rectangular atmosphere. */
+
+  .pq-unified-inner {
+
+    min-width:0;
+    width:100%;
+    background:transparent;
+  }
+
+  .pq-unified-inner > [data-pq-theme] {
+
+    background:transparent!important;
+    background-image:none!important;
+    box-shadow:none!important;
+    border:0!important;
+    border-radius:0!important;
+
+    width:100%!important;
+    max-width:none!important;
+
+    margin:0!important;
+    padding:0!important;
+
+    min-height:0!important;
+    overflow:visible!important;
+  }
+
+  .pq-unified-inner > [data-pq-theme]::before,
+  .pq-unified-inner > [data-pq-theme]::after {
+
+    display:none!important;
+  }
+
+  /* TYPOGRAPHY AND SHARED CHROME */
+
+  .pq-access-screen.pq-unified-shell .pq-access-module-icon {
+
+    background:var(--pq-soft);
+    color:var(--pq-accent);
+
+    border:1px solid var(--pq-line);
+
+    transition:
+      transform .25s,
+      background-color .25s;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-module-icon:hover {
+
+    transform:rotate(-5deg) scale(1.06);
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-return {
+
+    background:var(--pq-green);
+    color:white;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-return:hover {
+
+    background:var(--pq-accent);
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-navlinks {
+
+    min-width:0;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-navlinks a {
+
+    transition:color .2s;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-navlinks
+  a[aria-current="page"]::after {
+
+    background:var(--pq-accent);
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-header {
+
+    background:#fafcfc;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-footer {
+
+    background:#fafcfc;
+  }
+
+  /* EXISTING PORTAL COMPONENTS */
+
+  .pq-unified-inner .glass-panel,
+  .pq-unified-inner .glass-card {
+
+    background:rgba(255,255,255,.96);
+
+    border-color:var(--pq-line);
+
+    box-shadow:
+      0 5px 18px rgba(30,45,55,.045),
+      0 1px 3px rgba(30,45,55,.035);
+
+    border-radius:12px;
+  }
+
+  .pq-unified-inner .glass-card {
+
+    transition:
+      transform .25s cubic-bezier(.16,1,.3,1),
+      border-color .25s,
+      box-shadow .25s;
+  }
+
+  .pq-unified-inner .glass-card:hover {
+
+    transform:translateY(-4px);
+
+    border-color:color-mix(
+      in srgb,
+      var(--pq-department) 45%,
+      #dce3e5
+    );
+
+    box-shadow:0 14px 28px
+      rgba(30,45,55,.08);
+  }
+
+  .pq-unified-inner .glass-input {
+
+    border-color:var(--pq-line);
+    background:#fcfdfd;
+
+    transition:
+      border-color .2s,
+      background-color .2s,
+      box-shadow .2s;
+  }
+
+  .pq-unified-inner .glass-input:focus {
+
+    border-color:var(--pq-accent);
+
+    background:white;
+
+    box-shadow:0 0 0 3px
+      color-mix(
+        in srgb,
+        var(--pq-department) 12%,
+        transparent
+      );
+  }
+
+  /* MODULE ACCESS PAGES */
+
+  .pq-unified-inner :is(
+    .sx-root.sx-entry,
+    .sx-root .sx-hero,
+    .op-root .op-entry,
+    .op-root .op-heading
+  ) {
+
+    background:transparent!important;
+    background-image:none!important;
+
+    box-shadow:none!important;
+    border:0!important;
+  }
+
+  .pq-unified-inner :is(
+    .sx-paths,
+    .op-launch-grid
+  ) {
+
+    display:grid!important;
+
+    grid-template-columns:
+      repeat(
+        auto-fit,
+        minmax(min(100%,280px),1fr)
+      )!important;
+
+    gap:18px!important;
+    max-width:none!important;
+    width:100%;
+  }
+
+  .pq-unified-inner :is(
+    .sx-path,
+    .op-launch
+  ) {
+
+    background:#ffffffed!important;
+
+    color:var(--pq-text)!important;
+
+    border:1px solid
+      var(--pq-line)!important;
+
+    border-radius:12px!important;
+
+    padding:22px!important;
+
+    box-shadow:
+      0 8px 22px rgba(25,40,48,.055);
+
+    transition:
+      transform .25s,
+      box-shadow .25s,
+      border-color .25s!important;
+  }
+
+  .pq-unified-inner :is(
+    .sx-path,
+    .op-launch
+  ) :is(h2,h3) {
+
+    color:var(--pq-green)!important;
+  }
+
+  .pq-unified-inner :is(
+    .sx-path,
+    .op-launch
+  ) p {
+
+    color:var(--pq-muted)!important;
+  }
+
+  .pq-unified-inner :is(
+    .sx-path,
+    .op-launch
+  ):hover {
+
+    transform:translateY(-4px)!important;
+
+    border-color:
+      var(--pq-department)!important;
+
+    box-shadow:
+      0 14px 28px rgba(25,40,48,.08);
+  }
+
+  /* Preserve status and validation colors.
+     No generic overrides of all buttons,
+     labels, SVGs or form text. */
+
+  .pq-unified-inner :is(
+    button,
+    a,
+    input,
+    textarea,
+    select
+  ):focus-visible {
+
+    outline-color:var(--pq-accent);
+  }
+
+  .pq-unified-inner
+  input:is([type="checkbox"],[type="radio"]) {
+
+    accent-color:var(--pq-accent);
+  }
+
+  /* MOTION */
+
+  @keyframes pqUnifiedReveal {
+
+    from {
+      opacity:0;
+      translate:0 9px;
+    }
+
+    to {
+      opacity:1;
+      translate:0 0;
+    }
+  }
+
+  @media(prefers-reduced-motion:no-preference) {
+
+    .pq-access-screen.pq-unified-shell .pq-access-module {
+
+      animation:pqUnifiedReveal
+        .45s cubic-bezier(.16,1,.3,1);
+    }
+
+    .pq-unified-inner :is(
+      .sx-path,
+      .op-launch
+    ) {
+
+      animation:pqUnifiedReveal
+        .5s cubic-bezier(.16,1,.3,1)
+        backwards;
+    }
+
+    .pq-unified-inner :is(
+      .sx-path,
+      .op-launch
+    ):nth-child(2) {
+
+      animation-delay:.06s;
+    }
+
+    .pq-unified-inner :is(
+      .sx-path,
+      .op-launch
+    ):nth-child(3) {
+
+      animation-delay:.12s;
+    }
+
+  }
+
+  /* SPECIAL EXPERIENCES:
+     PRISM, FINANCE AND CONFIDENTIAL CHANNEL */
+
+  .qp-shell[data-pq-special] {
+
+    background:#f5f7f8;
+  }
+
+  .qp-shell[data-pq-special]
+  > .qp-shell-background {
+
+    background:transparent!important;
+  }
+
+  .qp-shell[data-pq-special]
+  > .pq-atmosphere {
+
+    inset:0!important;
+
+    background:
+
+      radial-gradient(
+        ellipse 75vw 680px at 90% 80px,
+        var(--pq-glow,#dce5ea66),
+        transparent 100%
+      ),
+
+      radial-gradient(
+        ellipse 65vw 780px at 0% 450px,
+        var(--pq-secondary,#edf0f466),
+        transparent 100%
+      ),
+
+      #f5f7f8!important;
+  }
+
+  .qp-shell[data-pq-special]
+  > .pq-atmosphere::before {
+
+    mask-image:
+      radial-gradient(
+        ellipse at 75% 20%,
+        #000,
+        transparent 78%
+      )!important;
+
+    opacity:.35!important;
+  }
+
+  .qp-shell[data-pq-special]
+  > .pq-atmosphere::after {
+
+    display:none!important;
+  }
+
+  .qp-shell[data-pq-special]
+  .qp-page > [data-pq-theme] {
+
+    background:transparent!important;
+    background-image:none!important;
+  }
+
+  .qp-shell[data-pq-special]
+  .qp-page > [data-pq-theme]::before,
+
+  .qp-shell[data-pq-special]
+  .qp-page > [data-pq-theme]::after {
+
+    display:none!important;
+  }
+
+  /* MOBILE */
+
+  @media(max-width:800px) {
+
+    .pq-access-screen.pq-unified-shell .pq-access-container {
+
+      width:calc(100% - 32px);
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-main {
+
+      padding-block:22px 32px;
+    }
+
+    .pq-unified-inner {
+
+      min-width:0;
+    }
+
+    .pq-unified-inner :is(
+      .sx-paths,
+      .op-launch-grid
+    ) {
+
+      grid-template-columns:1fr!important;
+    }
+
+  }
+
+  @media(prefers-reduced-motion:reduce) {
+
+    .pq-access-screen.pq-unified-shell *,
+    .pq-access-screen.pq-unified-shell *::before,
+    .pq-access-screen.pq-unified-shell *::after {
+
+      animation:none!important;
+      transition:none!important;
+    }
+
+  }
+
+}
+
+/* Maintain printable reports and calculators. */
+
+@media print {
+
+  .pq-access-screen.pq-unified-shell,
+  .pq-access-screen.pq-unified-shell .pq-access-content {
+
+    display:block;
+    background:white!important;
+    min-height:0!important;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-container {
+
+    width:100%!important;
+    max-width:none!important;
+    padding:0!important;
+  }
+
+  .pq-access-screen.pq-unified-shell .pq-access-header,
+  .pq-access-screen.pq-unified-shell .pq-access-footer,
+  .pq-access-screen.pq-unified-shell .pq-access-grid-bg,
+  .pq-access-screen.pq-unified-shell .pq-access-content::before {
+
+    display:none!important;
+  }
+
+}
+
+/* BEGIN_PQ_UNIFIED_FIX */
+
+@media screen {
+
+    .pq-access-screen.pq-unified-shell {
+        width: 100%;
+        min-height: 100svh;
+        overflow-x: clip;
+        background: var(--pq-bg);
+        color: var(--pq-text);
+        isolation: isolate;
+    }
+
+    .pq-unified-shell .pq-unified-inner {
+        width: 100%;
+        min-width: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    /* Preserva as variaveis departamentais,
+       mas elimina a caixa visual antiga. */
+
+    .pq-unified-shell .pq-unified-inner > [data-pq-theme] {
+        display: contents !important;
+        background: none !important;
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+
+    .pq-unified-shell .pq-unified-inner > [data-pq-theme]::before,
+    .pq-unified-shell .pq-unified-inner > [data-pq-theme]::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-content {
+        width: 100%;
+        position: relative;
+        isolation: isolate;
+
+        background:
+            radial-gradient(
+                ellipse 80vw 650px at 0% 0%,
+                color-mix(
+                    in srgb,
+                    var(--pq-department) 8%,
+                    transparent
+                ),
+                transparent
+            ),
+            radial-gradient(
+                ellipse 70vw 700px at 100% 100%,
+                color-mix(
+                    in srgb,
+                    var(--pq-department) 6%,
+                    transparent
+                ),
+                transparent
+            ),
+            #f5f7f8;
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-main {
+        min-width: 0;
+        background: transparent;
+        position: relative;
+        z-index: 1;
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-grid-bg {
+        inset: 0;
+        pointer-events: none;
+
+        mask-image: radial-gradient(
+            ellipse at 85% 10%,
+            #000,
+            transparent 75%
+        );
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-content::before {
+        background: radial-gradient(
+            ellipse 440px 340px
+            at var(--pq-pointer-x,80%) var(--pq-pointer-y,15%),
+            color-mix(
+                in srgb,
+                var(--pq-department) 10%,
+                transparent
+            ),
+            transparent
+        );
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-navlinks {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .pq-access-screen.pq-unified-shell .pq-access-return {
+        flex-shrink: 0;
+    }
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner :is(.glass-card,.glass-panel) {
+        border-color: var(--pq-line);
+    }
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner .glass-card {
+        transition:
+            transform .28s cubic-bezier(.16,1,.3,1),
+            box-shadow .28s,
+            border-color .28s;
+    }
+
+    @media (hover:hover) and
+           (prefers-reduced-motion:no-preference) {
+
+        .pq-access-screen.pq-unified-shell
+        .pq-unified-inner .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 32px #172b3510;
+        }
+
+        .pq-access-screen.pq-unified-shell
+        .pq-access-module-icon:hover {
+            transform: rotate(-5deg) scale(1.06);
+        }
+    }
+
+    @media (max-width:800px) {
+
+        .pq-access-screen.pq-unified-shell
+        .pq-access-container {
+            width: calc(100% - 32px);
+        }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+        .pq-access-screen.pq-unified-shell *,
+        .pq-access-screen.pq-unified-shell *::before,
+        .pq-access-screen.pq-unified-shell *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
+
+/* END_PQ_UNIFIED_FIX */
+
+/* BEGIN_PQ_CONTINUOUS_ATMOSPHERE */
+
+@media screen {
+
+    /* Uma unica atmosfera por departamento. */
+
+    .pq-access-screen.pq-unified-shell
+    .pq-access-content {
+        background:
+            radial-gradient(
+                ellipse 75vw 650px at 0% 0%,
+                color-mix(
+                    in srgb,
+                    var(--pq-department) 7%,
+                    transparent
+                ),
+                transparent
+            ),
+            radial-gradient(
+                ellipse 65vw 650px at 100% 100%,
+                color-mix(
+                    in srgb,
+                    var(--pq-department) 5%,
+                    transparent
+                ),
+                transparent
+            ),
+            #f5f7f8;
+    }
+
+    /* Remove fundos estruturais duplicados.
+       Preserva paineis, formularios e cartoes. */
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner :is(
+        .sx-root,
+        .sx-hero,
+        .op-root,
+        .op-entry,
+        .op-heading
+    ) {
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner :is(
+        .sx-root,
+        .op-root
+    )::before,
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner :is(
+        .sx-root,
+        .op-root
+    )::after {
+        background: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Mantem as variaveis departamentais. */
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner [data-pq-theme] {
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner [data-pq-theme]::before,
+
+    .pq-access-screen.pq-unified-shell
+    .pq-unified-inner [data-pq-theme]::after {
+        background: none !important;
+    }
+
+    /* Grade geometrica discreta. */
+
+    .pq-access-screen.pq-unified-shell
+    .pq-access-grid-bg {
+        opacity: .55;
+        background-size: 32px 32px;
+
+        mask-image: radial-gradient(
+            ellipse at 85% 5%,
+            #000 0%,
+            #0008 25%,
+            transparent 72%
+        );
+    }
+
+    /* Interacao com o mouse preservada. */
+
+    .pq-access-screen.pq-unified-shell
+    .pq-access-content::before {
+        background: radial-gradient(
+            ellipse 440px 340px
+            at var(--pq-pointer-x,80%)
+               var(--pq-pointer-y,15%),
+            color-mix(
+                in srgb,
+                var(--pq-department) 9%,
+                transparent
+            ),
+            transparent
+        );
+        pointer-events: none;
+    }
+
+}
+
+/* END_PQ_CONTINUOUS_ATMOSPHERE */
+
+
+/* BEGIN_PQ_SYSTEMS_GRADIENT_FIX */
+
+@media screen {
+#root .pq-unified-shell[data-pq-unified="systems"] > main.pq-access-content > div.pq-access-container.pq-access-main > div.pq-unified-inner > section.qde-frame::before {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+}
+
+/* END_PQ_SYSTEMS_GRADIENT_FIX */
